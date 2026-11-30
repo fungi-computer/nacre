@@ -144,6 +144,31 @@ describe("importShellModule", () => {
     );
   });
 
+  it("passes a queued first Computer through the shell's setup port", async () => {
+    const url = moduleUrl(
+      [
+        "export const mountShell = async () => () => undefined;",
+        "const off = () => () => undefined;",
+        "export const mountPlatformControls = async () => ({",
+        "  controls: { parseSettings: (value) => value, openSettings: () => undefined,",
+        "    subscribeSettingsClosed: off, subscribeChanges: off, attachDesktopSettings: off,",
+        "    requestAppAccess: async () => 'declined',",
+        "    setup: { read: async () => ({ models: 'unknown', media: 'unknown', git: 'unknown', terminal: 'unknown', computer: { state: 'queued', position: 3 } }),",
+        "      subscribe: off, open: async () => 'unavailable' } },",
+        "  suggestDesktopSettings: () => undefined, dispose: () => undefined });",
+      ].join("\n"),
+    );
+    const shell = await importShellModule(url, url.origin);
+    const mounted = await shell.mountPlatformControls?.(new HTMLElement(), {
+      teamId: "t",
+      keysWire,
+      requestAppAccess: () => Promise.resolve("declined"),
+    });
+    await expect(mounted?.controls.setup?.read()).resolves.toMatchObject({
+      computer: { state: "queued", position: 3 },
+    });
+  });
+
   it.each(["controls", "setup", "result"] as const)(
     "refuses undeclared %s fields instead of silently dropping them",
     async (boundary) => {

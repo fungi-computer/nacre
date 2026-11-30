@@ -1,5 +1,24 @@
 # @fungi.computer/nacre
 
+## 0.10.0
+
+### Minor Changes
+
+- Changes since 0.9.21:
+
+  - fix(tourtois): read the chat's Agent from the host and unread from Grove
+  - feat(setup): show a queued first Computer as a place in line, never a
+    failure
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.31.0
+  - @fungi.computer/puffball@0.18.3
+  - @fungi.computer/whistle@0.3.1
+
 ## 0.9.21
 
 ### Patch Changes

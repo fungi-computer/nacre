@@ -38,6 +38,7 @@ function childWorkbench(
       requestGill: unavailable,
       watchGillChanges: unavailable,
       memberAvatar: unavailable,
+      agent: unavailable,
       suggestDesktopSettings: unavailable,
       dispose: unavailable,
     },

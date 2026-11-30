@@ -404,6 +404,32 @@ The signed-in person's own avatar preference; the caller parses it.
 TeamWorkbenchHostHandle.memberAvatar;
 ```
 
+##### agent()
+
+```ts
+agent(agentId): Promise<WhistleJsonValue>;
+```
+
+One of the Team's Agents as the host's own directory records it (its id, name
+and avatar), or `null` when the host has no such Agent; the caller parses it.
+The shell uses it to draw the Agent a chat belongs to.
+
+###### Parameters
+
+| Parameter | Type     |
+| --------- | -------- |
+| `agentId` | `string` |
+
+###### Returns
+
+`Promise`\<`WhistleJsonValue`\>
+
+###### Implementation of
+
+```ts
+TeamWorkbenchHostHandle.agent;
+```
+
 ##### watchSettingsChanges()
 
 ```ts
@@ -921,6 +947,26 @@ The signed-in person's own avatar preference; the caller parses it.
 
 `Promise`\<`WhistleJsonValue`\>
 
+##### agent()
+
+```ts
+agent(agentId): Promise<WhistleJsonValue>;
+```
+
+One of the Team's Agents as the host's own directory records it (its id, name
+and avatar), or `null` when the host has no such Agent; the caller parses it.
+The shell uses it to draw the Agent a chat belongs to.
+
+###### Parameters
+
+| Parameter | Type     |
+| --------- | -------- |
+| `agentId` | `string` |
+
+###### Returns
+
+`Promise`\<`WhistleJsonValue`\>
+
 ---
 
 ### WorkbenchResolvedChild
@@ -973,6 +1019,7 @@ type WorkbenchSetupPort = Readonly<{
       git: SetupState;
       terminal: "ready" | "exec-only" | "missing" | "unknown";
       terminalReason?: string;
+      computer?: AppSetupComputer;
     }>
   >;
   subscribe: () => void;
@@ -1030,6 +1077,7 @@ type WorkbenchHostServices = Pick<
   | "requestGill"
   | "watchGillChanges"
   | "memberAvatar"
+  | "agent"
 > &
   Readonly<{
     suggestDesktopSettings: Promise<void>;

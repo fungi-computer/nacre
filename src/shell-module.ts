@@ -174,6 +174,12 @@ const shellModuleSchema = () =>
                         media: setupState,
                         git: setupState,
                         terminalReason: z.string().optional(),
+                        computer: z
+                          .strictObject({
+                            state: z.literal("queued"),
+                            position: z.number().int().positive(),
+                          })
+                          .optional(),
                         terminal: z.enum([
                           "ready",
                           "exec-only",

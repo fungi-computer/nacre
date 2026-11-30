@@ -360,6 +360,10 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
     return this.#options.services.memberAvatar();
   }
 
+  agent(agentId: string): ReturnType<TeamWorkbenchHostHandle["agent"]> {
+    return this.#options.services.agent(agentId);
+  }
+
   watchSettingsChanges(onChanged: () => Promise<void>): Promise<void> {
     const unsubscribe = this.#options.platform.controls.subscribeChanges(() => {
       void onChanged().catch((cause: unknown) => {
