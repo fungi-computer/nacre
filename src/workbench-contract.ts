@@ -1,3 +1,4 @@
+import type { WorkbenchSetupPort } from "./workbench-host-types.js";
 import type { AgentSessionSelection } from "@fungi.computer/agar";
 import type { GillReply } from "@fungi.computer/gills";
 import type { AppOpenInput } from "@fungi.computer/agar/apps";
@@ -31,6 +32,8 @@ export type TeamWorkbenchChildEvents = WorkbenchChildEvents &
  * in its own sandboxed frame with its own separately resolved approvals.
  */
 export type TeamWorkbenchHostHandle = {
+  /** Host-owned setup facts, including the Team’s conversational completion. */
+  readonly setup: WorkbenchSetupPort | undefined;
   /** The authenticated Team hosting this dashboard; the caller parses it. */
   team(): Promise<WhistleJsonValue>;
   /** A page of the Team's Computer inventory; the caller parses it. */

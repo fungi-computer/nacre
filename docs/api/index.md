@@ -39,6 +39,50 @@ new WorkbenchHost(options): WorkbenchHost;
 
 [`WorkbenchHost`](#workbenchhost)
 
+#### Accessors
+
+##### setup
+
+###### Get Signature
+
+```ts
+get setup():
+  | Readonly<{
+  read: Promise<Readonly<{
+     completion?: "unknown" | "pending" | "finished";
+     models: SetupState;
+     media: SetupState;
+     git: SetupState;
+     terminal: "unknown" | "missing" | "ready" | "exec-only";
+     terminalReason?: string;
+     computer?: Readonly<{
+        state: "queued";
+        position: number;
+     }>;
+  }>>;
+  subscribe: () => void;
+  open: Promise<SetupOutcome>;
+}>
+  | undefined;
+```
+
+The host’s subscribed setup facts, shared with the shell and hosted Apps.
+
+###### Returns
+
+\| `Readonly`\<\{ `read`: `Promise`\<`Readonly`\<\{ `completion?`: `"unknown"`
+\| `"pending"` \| `"finished"`; `models`: `SetupState`; `media`: `SetupState`;
+`git`: `SetupState`; `terminal`: `"unknown"` \| `"missing"` \| `"ready"` \|
+`"exec-only"`; `terminalReason?`: `string`; `computer?`: `Readonly`\<\{ `state`:
+`"queued"`; `position`: `number`; \}\>; \}\>\>; `subscribe`: () => `void`;
+`open`: `Promise`\<`SetupOutcome`\>; \}\> \| `undefined`
+
+###### Implementation of
+
+```ts
+TeamWorkbenchHostHandle.setup;
+```
+
 #### Methods
 
 ##### team()
@@ -555,6 +599,14 @@ sandboxed frame with its own separately resolved approvals.
 
 #### Properties
 
+##### setup
+
+```ts
+readonly setup: WorkbenchSetupPort | undefined;
+```
+
+Host-owned setup facts, including the Team’s conversational completion.
+
 ##### retryInstall?
 
 ```ts
@@ -1014,6 +1066,7 @@ The host's real mounted App; selection and lease replacement stay with it.
 type WorkbenchSetupPort = Readonly<{
   read: Promise<
     Readonly<{
+      completion?: "unknown" | "pending" | "finished";
       models: SetupState;
       media: SetupState;
       git: SetupState;

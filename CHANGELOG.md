@@ -1,5 +1,25 @@
 # @fungi.computer/nacre
 
+## 0.11.0
+
+### Minor Changes
+
+- Changes since 0.10.4:
+
+  - perf(agar): separate inbox transport from generic queries
+  - fix(setup): retain the command lease and complete host contracts
+  - fix(setup): complete capability and public contract integration
+  - feat(setup): record team hand-off without ending credit
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.33.0
+  - @fungi.computer/mule@0.4.2
+  - @fungi.computer/puffball@0.21.0
+
 ## 0.10.4
 
 ### Patch Changes

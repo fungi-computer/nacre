@@ -153,7 +153,7 @@ describe("importShellModule", () => {
         "  controls: { parseSettings: (value) => value, openSettings: () => undefined,",
         "    subscribeSettingsClosed: off, subscribeChanges: off, attachDesktopSettings: off,",
         "    requestAppAccess: async () => 'declined',",
-        "    setup: { read: async () => ({ models: 'unknown', media: 'unknown', git: 'unknown', terminal: 'unknown', computer: { state: 'queued', position: 3 } }),",
+        "    setup: { read: async () => ({ models: 'unknown', media: 'unknown', git: 'unknown', terminal: 'unknown', completion: 'pending', computer: { state: 'queued', position: 3 } }),",
         "      subscribe: off, open: async () => 'unavailable' } },",
         "  suggestDesktopSettings: () => undefined, dispose: () => undefined });",
       ].join("\n"),
@@ -166,6 +166,7 @@ describe("importShellModule", () => {
     });
     await expect(mounted?.controls.setup?.read()).resolves.toMatchObject({
       computer: { state: "queued", position: 3 },
+      completion: "pending",
     });
   });
 

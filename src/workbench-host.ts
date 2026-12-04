@@ -3,7 +3,8 @@ import type {
   TeamWorkbenchChildEvents,
 } from "./workbench-contract.js";
 import * as Schema from "effect/Schema";
-import { AppError, parseAppStatusAction } from "@fungi.computer/agar";
+import { AppError } from "@fungi.computer/agar/errors";
+import { parseStatusAction as parseAppStatusAction } from "@fungi.computer/agar/status-data";
 import type {
   AgentSessionSelection,
   AppNavigationActivation,
@@ -225,6 +226,10 @@ class DesktopSettingsRegistration implements WorkbenchDesktopRegistration {
  * window; the host never positions a child itself.
  */
 export class WorkbenchHost implements TeamWorkbenchHostHandle {
+  /** The host’s subscribed setup facts, shared with the shell and hosted Apps. */
+  get setup() {
+    return this.#options.platform.controls.setup;
+  }
   readonly #hostWindow: Window;
   readonly #options: WorkbenchHostOptions;
   readonly #commands = createAppSurfaceCommandHost();

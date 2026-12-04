@@ -170,6 +170,9 @@ const shellModuleSchema = () =>
                     input: [],
                     output: z.promise(
                       z.strictObject({
+                        completion: z
+                          .enum(["unknown", "pending", "finished"])
+                          .optional(),
                         models: setupState,
                         media: setupState,
                         git: setupState,
