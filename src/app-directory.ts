@@ -288,6 +288,12 @@ export const rejectedAppSchema = z.strictObject({
   appId: z.string().min(1).nullable(),
   /** The name shown for the rejected record. */
   displayName: z.string().min(1),
+  /** Verified declared icon, or null when the root could not be read. */
+  icon: z.string().min(1).nullable().optional(),
+  /** The host's existing reinstall command for this exact installation. */
+  reinstallCommand: z.string().min(1).optional(),
+  /** Preparation the owner needs before running the host's reinstall command. */
+  reinstallHint: z.string().min(1).optional(),
   /** Typed saved-Release failure, when the host verifies Oyster Releases. */
   cause: z
     .enum({

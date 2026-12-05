@@ -1,5 +1,19 @@
 # @fungi.computer/nacre
 
+## 0.13.0
+
+### Minor Changes
+
+- Changes since 0.12.0:
+
+  - fix(oyster): make copied app update commands usable
+  - feat(oyster): show copyable app reinstall commands
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/agar@0.34.0
+
 ## 0.12.0
 
 ### Minor Changes

@@ -174,6 +174,9 @@ const workbenchDirectorySchema: ZodPipe<ZodObject<{
      installationId: ZodNullable<ZodString>;
      appId: ZodNullable<ZodString>;
      displayName: ZodString;
+     icon: ZodOptional<ZodNullable<ZodString>>;
+     reinstallCommand: ZodOptional<ZodString>;
+     reinstallHint: ZodOptional<ZodString>;
      cause: ZodOptional<ZodEnum<{
         invalid_release: "invalid_release";
         artifact_missing: "artifact_missing";
