@@ -1,5 +1,11 @@
 # @fungi.computer/nacre
 
+## 0.13.1
+
+### Patch Changes
+
+- @fungi.computer/agar@0.34.1
+
 ## 0.13.0
 
 ### Minor Changes
