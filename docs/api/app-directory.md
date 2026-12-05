@@ -350,6 +350,31 @@ declared-operations digest from here.
 
 ---
 
+### rejectedAppSchema
+
+```ts
+const rejectedAppSchema: ZodObject<
+  {
+    installationId: ZodNullable<ZodString>;
+    appId: ZodNullable<ZodString>;
+    displayName: ZodString;
+    cause: ZodOptional<
+      ZodEnum<{
+        invalid_release: "invalid_release";
+        artifact_missing: "artifact_missing";
+        digest_mismatch: "digest_mismatch";
+        asset_missing: "asset_missing";
+      }>
+    >;
+  },
+  $strict
+>;
+```
+
+A rejected directory identity; no executable metadata or launch authority.
+
+---
+
 ### appDirectoryResponseSchema
 
 ```ts
@@ -359,6 +384,12 @@ const appDirectoryResponseSchema: ZodLazy<ZodObject<{
      installationId: ZodNullable<ZodString>;
      appId: ZodNullable<ZodString>;
      displayName: ZodString;
+     cause: ZodOptional<ZodEnum<{
+        invalid_release: "invalid_release";
+        artifact_missing: "artifact_missing";
+        digest_mismatch: "digest_mismatch";
+        asset_missing: "asset_missing";
+     }>>;
   }, $strict>>>;
   apps: ZodArray<ZodObject<{
      address: ZodLazy<ZodUnion<readonly [ZodObject<{

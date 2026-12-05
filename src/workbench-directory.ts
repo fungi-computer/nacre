@@ -1,6 +1,7 @@
 import * as z from "zod";
 import {
   appDirectoryEntrySchema,
+  rejectedAppSchema,
   appRoleSelectionSchema,
   appPermissionFactsSchema,
 } from "./app-directory.js";
@@ -85,18 +86,7 @@ export const workbenchDirectorySchema = z
     /** The App selected for each role. */
     roles: z.record(z.string().min(1), appRoleSelectionSchema),
     /** Directory records the host rejected. Each carries identity only, never launch authority. */
-    needsUpdate: z
-      .array(
-        z.strictObject({
-          /** The rejected record's installation, or null when it has none. */
-          installationId: z.string().min(1).nullable(),
-          /** The rejected record's App, or null when unknown. */
-          appId: z.string().min(1).nullable(),
-          /** The name shown for the rejected record. */
-          displayName: z.string().min(1),
-        }),
-      )
-      .optional(),
+    needsUpdate: z.array(rejectedAppSchema).optional(),
     /** Starter Apps a trial is still installing or could not install; entries clear once installed. */
     installing: z.array(installingAppSchema).max(16).optional(),
   })

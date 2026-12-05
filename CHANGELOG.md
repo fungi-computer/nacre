@@ -1,5 +1,15 @@
 # @fungi.computer/nacre
 
+## 0.12.0
+
+### Minor Changes
+
+- Changes since 0.11.0:
+
+  - fix(oyster): report typed app update causes
+  - fix(tourtois): ship compact app row styles
+  - feat(oyster): show skipped apps in owner settings
+
 ## 0.11.0
 
 ### Minor Changes

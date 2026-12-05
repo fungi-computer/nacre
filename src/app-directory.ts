@@ -280,6 +280,29 @@ export const appPermissionFactsSchema = z.strictObject({
 /** Decoded permission facts attached to an App directory row. */
 export type AppPermissionFacts = z.output<typeof appPermissionFactsSchema>;
 
+/** A rejected directory identity; no executable metadata or launch authority. */
+export const rejectedAppSchema = z.strictObject({
+  /** The rejected record's installation, or null when it has none. */
+  installationId: z.string().min(1).nullable(),
+  /** The rejected record's App, or null when unknown. */
+  appId: z.string().min(1).nullable(),
+  /** The name shown for the rejected record. */
+  displayName: z.string().min(1),
+  /** Typed saved-Release failure, when the host verifies Oyster Releases. */
+  cause: z
+    .enum({
+      /** The saved Release cannot be decoded by this Oyster. */
+      invalid_release: "invalid_release",
+      /** A saved Release object is missing. */
+      artifact_missing: "artifact_missing",
+      /** Saved Release bytes do not match their recorded contents. */
+      digest_mismatch: "digest_mismatch",
+      /** A file belonging to the App's saved Release is missing. */
+      asset_missing: "asset_missing",
+    })
+    .optional(),
+});
+
 /**
  * A host's Team App directory with its permission projection, parsed strictly
  * by every consumer: an unknown field is a contract change both sides make.
@@ -289,18 +312,7 @@ export const appDirectoryResponseSchema = z.lazy(() =>
     /** Whether the person asking owns the Team. */
     actorIsTeamOwner: z.boolean(),
     /** Directory records the host rejected. Each carries identity only, never launch authority. */
-    needsUpdate: z
-      .array(
-        z.strictObject({
-          /** The rejected record's installation, or null when it has none. */
-          installationId: z.string().min(1).nullable(),
-          /** The rejected record's App, or null when unknown. */
-          appId: z.string().min(1).nullable(),
-          /** The name shown for the rejected record. */
-          displayName: z.string().min(1),
-        }),
-      )
-      .optional(),
+    needsUpdate: z.array(rejectedAppSchema).optional(),
     /** The Team's App rows with their permissions. */
     apps: z.array(
       appDirectoryEntrySchema.extend({

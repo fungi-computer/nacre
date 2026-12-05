@@ -174,6 +174,12 @@ const workbenchDirectorySchema: ZodPipe<ZodObject<{
      installationId: ZodNullable<ZodString>;
      appId: ZodNullable<ZodString>;
      displayName: ZodString;
+     cause: ZodOptional<ZodEnum<{
+        invalid_release: "invalid_release";
+        artifact_missing: "artifact_missing";
+        digest_mismatch: "digest_mismatch";
+        asset_missing: "asset_missing";
+     }>>;
   }, $strict>>>;
   installing: ZodOptional<ZodArray<ZodObject<{
      installationId: ZodString;
