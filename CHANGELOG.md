@@ -1,5 +1,20 @@
 # @fungi.computer/nacre
 
+## 0.14.0
+
+### Minor Changes
+
+- Changes since 0.13.3:
+
+  - feat(shed): compact Computer page and add New Computer
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.36.0
+  - @fungi.computer/puffball@0.22.0
+
 ## 0.13.3
 
 ### Patch Changes

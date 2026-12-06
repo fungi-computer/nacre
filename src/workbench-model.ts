@@ -59,6 +59,8 @@ export type WorkbenchCommandInvocation = Readonly<{
 export type WorkbenchChildEvents = Readonly<{
   /** Ask this window's shell to open its existing Computer picker. */
   onComputerChoice?: () => Promise<void>;
+  /** Tell the shell a Computer was just created from this window, so it opens there. */
+  onComputerCreated?: (computerId: string) => Promise<void>;
   /** Ask the embedding host to follow a file navigation request. */
   onNavigation?: (input: FileNavigationInput) => Promise<void>;
   /** Ask the embedding host to open an App through its own admission policy. */

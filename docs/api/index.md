@@ -1262,6 +1262,7 @@ One invocation of a mounted child's own Release-declared command.
 ```ts
 type WorkbenchChildEvents = Readonly<{
   onComputerChoice?: () => Promise<void>;
+  onComputerCreated?: (computerId) => Promise<void>;
   onNavigation?: (input) => Promise<void>;
   onAppOpen?: (input) => Promise<void>;
   onAppRole?: (role) => Promise<AppRoleChoice>;
