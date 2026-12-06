@@ -1,5 +1,18 @@
 # @fungi.computer/nacre
 
+## 0.15.0
+
+### Minor Changes
+
+- Changes since 0.14.0:
+
+  - feat(nacre)!: remove the workbench agent() read
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/agar@0.37.0
+
 ## 0.14.0
 
 ### Minor Changes

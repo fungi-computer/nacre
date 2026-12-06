@@ -105,7 +105,6 @@ export type WorkbenchHostServices = Pick<
   | "requestGill"
   | "watchGillChanges"
   | "memberAvatar"
-  | "agent"
 > &
   Readonly<{
     /** Offer host-owned desktop Settings for this currently admitted surface. */

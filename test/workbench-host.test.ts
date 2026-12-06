@@ -38,7 +38,6 @@ function childWorkbench(
       requestGill: unavailable,
       watchGillChanges: unavailable,
       memberAvatar: unavailable,
-      agent: unavailable,
       suggestDesktopSettings: unavailable,
       dispose: unavailable,
     },
@@ -121,4 +120,11 @@ it("retries only through the host's offered installation control", async () => {
   await expect(
     childWorkbench(() => Promise.resolve()).workbench.retryInstall("starter"),
   ).rejects.toThrow("This host cannot retry App installations");
+});
+
+it("offers no Agent read: the host contract has no agent member", () => {
+  const { workbench } = childWorkbench(() => Promise.resolve());
+  expect("agent" in workbench).toBe(false);
+  // @ts-expect-error The contract no longer names an Agent read.
+  void workbench.agent;
 });

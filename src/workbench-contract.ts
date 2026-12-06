@@ -98,10 +98,4 @@ export type TeamWorkbenchHostHandle = {
   watchSettingsChanges(onChanged: () => Promise<void>): Promise<void>;
   /** The signed-in person's own avatar preference; the caller parses it. */
   memberAvatar(): Promise<WhistleJsonValue>;
-  /**
-   * One of the Team's Agents as the host's own directory records it (its id,
-   * name and avatar), or `null` when the host has no such Agent; the caller
-   * parses it. The shell uses it to draw the Agent a chat belongs to.
-   */
-  agent(agentId: string): Promise<WhistleJsonValue>;
 };
