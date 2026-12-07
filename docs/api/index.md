@@ -2031,6 +2031,12 @@ Re-exports [WindowProjection](window-manager.md#windowprojection)
 
 ---
 
+### WindowFailedWhile
+
+Re-exports [WindowFailedWhile](window-manager.md#windowfailedwhile)
+
+---
+
 ### WindowsProjection
 
 Re-exports [WindowsProjection](window-manager.md#windowsprojection)

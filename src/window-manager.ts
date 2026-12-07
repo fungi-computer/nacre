@@ -189,6 +189,11 @@ export type WindowProjection<
   generation: number;
   /** The failure that put the window in the error state, if any. */
   error?: unknown;
+  /**
+   * Whether that failure came while the App was opening (nothing ran yet) or
+   * after it had opened (it may have run); set whenever `error` is.
+   */
+  failedWhile?: WindowFailedWhile | undefined;
   /** A failure from releasing the earlier mount, if any. */
   cleanupError?: unknown;
   /** The ready App's navigation state; `null` while it reports none. */
@@ -196,6 +201,9 @@ export type WindowProjection<
   /** The App's status readouts for its window's status bar. */
   statusItems: readonly AppStatusItem[];
 }>;
+
+/** The phase a window failed in: opening its App, or the App running. */
+export type WindowFailedWhile = "opening" | "running";
 
 /** Current ordered collection of managed window snapshots. */
 export type WindowsProjection<
@@ -324,6 +332,7 @@ type WindowRecord<Launch extends WindowLaunch, Container> = {
   reconfigureController: AbortController | undefined;
   closeRequested: boolean;
   error: unknown;
+  failedWhile: WindowFailedWhile | undefined;
   cleanupError: unknown;
   visibility: "hidden" | "visible";
   attachmentWaiters: Set<(attached: boolean) => void>;
@@ -389,7 +398,11 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
       const withError =
         record.error === undefined
           ? projected
-          : { ...projected, error: record.error };
+          : {
+              ...projected,
+              error: record.error,
+              failedWhile: record.failedWhile,
+            };
       return record.cleanupError === undefined
         ? withError
         : { ...withError, cleanupError: record.cleanupError };
@@ -467,6 +480,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
           // The visibility owner records this failure as the primary error
           // when it handles the operation. This branch covers close winning
           // the race and therefore records it here as well.
+          record.failedWhile ??= "running";
           if (record.error === undefined) {
             record.status = "error";
             record.error = error;
@@ -500,6 +514,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
       if (isCurrent(record) && record.error === undefined) {
         record.status = "error";
         record.error = error;
+        record.failedWhile = "running";
         notify();
       }
       throw error;
@@ -536,6 +551,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
       if (!isVisibilityCurrent(record, version)) return;
       record.status = "error";
       record.error = error;
+      record.failedWhile = "running";
       notify();
       try {
         await disposeRecordHost(record);
@@ -616,6 +632,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
       }
       record.status = record.visibility === "hidden" ? "minimized" : "error";
       record.error = error;
+      record.failedWhile = "opening";
       notify();
       return;
     }
@@ -673,6 +690,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
     reconfigureController: undefined,
     closeRequested: false,
     error: undefined,
+    failedWhile: undefined,
     cleanupError: undefined,
     visibility: "visible",
     attachmentWaiters: new Set(),
@@ -837,6 +855,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
       if (isCurrent(record)) {
         record.status = "error";
         record.error = error;
+        record.failedWhile = "running";
         notify();
       }
       throw error;
@@ -877,6 +896,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
           // An earlier mount/visibility error remains the primary projection
           // error; this cleanup failure is exposed beside it.
           if (record.error === undefined) record.error = error;
+          record.failedWhile ??= "running";
           record.cleanupError = error;
           notify();
         }
@@ -973,6 +993,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
           if (isCurrent(previous)) {
             previous.status = "error";
             if (previous.error === undefined) previous.error = error;
+            previous.failedWhile ??= "running";
             previous.cleanupError = error;
             notify();
           }

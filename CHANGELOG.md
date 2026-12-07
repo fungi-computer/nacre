@@ -1,5 +1,15 @@
 # @fungi.computer/nacre
 
+## 0.15.2
+
+### Patch Changes
+
+- Changes since 0.15.1:
+
+  - fix(nacre): record the failure phase before announcing it
+  - fix(tourtois): keep the opening summary and phase tracking lint clean
+  - fix(tourtois): decide a failed window's caution by phase
+
 ## 0.15.1
 
 ### Patch Changes

@@ -206,6 +206,40 @@ describe("renderer-neutral window ownership", () => {
     expect(manager.read().windows).toEqual([]);
     await manager.dispose();
   });
+  it("says whether a window failed while opening or while running", async () => {
+    const timeout = new AppError("slow", { code: "TIMEOUT", retryable: true });
+    const manager = createWindowManager<Launch, Container>({
+      createContainer: ({ windowId }) => ({ paneId: windowId }),
+      mount: (_container, next) => {
+        if (next.windowId === "opening")
+          return Promise.reject(
+            new AppError("gone", { code: "DISCONNECTED", retryable: true }),
+          );
+        return Promise.resolve({
+          dispose: () => undefined,
+          reconfigure: () => undefined,
+          setVisibility: () => {
+            throw timeout;
+          },
+        });
+      },
+    });
+    await manager.open(launch("opening"));
+    await manager.open(launch("running"));
+    await manager.minimize("running");
+    const byId = (windowId: string) =>
+      manager.read().windows.find((item) => item.windowId === windowId);
+    expect(byId("opening")).toMatchObject({
+      status: "error",
+      failedWhile: "opening",
+    });
+    expect(byId("running")).toMatchObject({
+      status: "error",
+      error: timeout,
+      failedWhile: "running",
+    });
+    await manager.dispose();
+  });
   it("mounts native containers and retires each generation once", async () => {
     const disposed: string[] = [];
     const manager = createWindowManager<Launch, Container>({

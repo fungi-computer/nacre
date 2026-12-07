@@ -84,6 +84,7 @@ type WindowProjection<Launch, Container> = Readonly<{
   status: WindowStatus;
   generation: number;
   error?: unknown;
+  failedWhile?: WindowFailedWhile;
   cleanupError?: unknown;
   navigation: AppNavigationState | null;
   statusItems: readonly AppStatusItem[];
@@ -98,6 +99,16 @@ Immutable snapshot of one window and its mount generation.
 | -------------------------------------------------- |
 | `Launch` _extends_ [`WindowLaunch`](#windowlaunch) |
 | `Container`                                        |
+
+---
+
+### WindowFailedWhile
+
+```ts
+type WindowFailedWhile = "opening" | "running";
+```
+
+The phase a window failed in: opening its App, or the App running.
 
 ---
 
