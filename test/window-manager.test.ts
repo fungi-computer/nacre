@@ -52,6 +52,33 @@ describe("shell preparation delivery budget", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it("polls at most every second, so a cold start ends soon after delivery does", async () => {
+    vi.useFakeTimers();
+    const pending = new AppError("delivery pending", {
+      code: "DELIVERY_PENDING",
+      retryable: true,
+    });
+    const prepare = vi
+      .fn()
+      .mockRejectedValueOnce(pending)
+      .mockRejectedValueOnce(pending)
+      .mockRejectedValueOnce(pending)
+      .mockRejectedValueOnce(pending)
+      .mockResolvedValue("prepared");
+    const result = prepareWithDeliveryRetry(
+      prepare,
+      new AbortController().signal,
+      () => undefined,
+    );
+    // Attempts start at 0, 250, 750, 1750 and 2750 ms: the backoff stops
+    // doubling at 1000 ms (it used to reach 2 s).
+    await vi.advanceTimersByTimeAsync(2749);
+    expect(prepare).toHaveBeenCalledTimes(4);
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(result).resolves.toBe("prepared");
+    expect(prepare).toHaveBeenCalledTimes(5);
+  });
+
   it("never restarts the total budget and retains the last actual pending error", async () => {
     vi.useFakeTimers();
     let lastPending: AppError | undefined;
@@ -70,7 +97,8 @@ describe("shell preparation delivery budget", () => {
     await vi.advanceTimersByTimeAsync(APP_SURFACE_DOCUMENT_TIMEOUT_MS - 1);
     const attempts = prepare.mock.calls.length;
     expect(attempts).toBeGreaterThan(3);
-    expect(attempts).toBeLessThan(20);
+    // 250, 500, then 1000 ms between attempts: about 32 in the 30 s budget.
+    expect(attempts).toBeLessThan(40);
     await vi.advanceTimersByTimeAsync(1);
     expect(await result).toBe(lastPending);
     await vi.advanceTimersByTimeAsync(APP_SURFACE_DOCUMENT_TIMEOUT_MS);

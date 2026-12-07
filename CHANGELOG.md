@@ -1,5 +1,15 @@
 # @fungi.computer/nacre
 
+## 0.15.1
+
+### Patch Changes
+
+- Changes since 0.15.0:
+
+  - fix(hub): drop the shell preload, end the delivery copy when prepared, prove
+    the watch race
+  - perf(hub): open the desktop sooner and say when its App is being delivered
+
 ## 0.15.0
 
 ### Minor Changes

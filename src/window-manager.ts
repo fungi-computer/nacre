@@ -51,8 +51,11 @@ export async function prepareWithDeliveryRetry<A>(
   }).pipe(
     Effect.retry({
       schedule: Schedule.exponential(250).pipe(
+        // Delivery usually finishes a moment after the first refusal: poll
+        // at most every second so the wait ends soon after it does. Each
+        // attempt costs the host an admission and a billing read.
         Schedule.modifyDelay(({ duration }) =>
-          Effect.succeed(Duration.min(duration, Duration.millis(2_000))),
+          Effect.succeed(Duration.min(duration, Duration.millis(1_000))),
         ),
       ),
       while: (cause) => {
