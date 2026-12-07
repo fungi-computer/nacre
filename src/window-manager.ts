@@ -653,6 +653,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
     if (record.status !== "error") {
       record.status = record.visibility === "hidden" ? "minimized" : "ready";
       record.error = undefined;
+      record.failedWhile = undefined;
       record.cleanupError = undefined;
       notify();
     }
@@ -957,6 +958,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
         record.launch = next;
         record.status = record.visibility === "hidden" ? "minimized" : "ready";
         record.error = undefined;
+        record.failedWhile = undefined;
         record.cleanupError = undefined;
         notify();
       } catch (error) {

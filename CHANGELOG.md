@@ -1,5 +1,13 @@
 # @fungi.computer/nacre
 
+## 0.15.4
+
+### Patch Changes
+
+- Changes since 0.15.3:
+
+  - fix(tourtois): keep the SDK copy for a connection lost while opening
+
 ## 0.15.3
 
 ### Patch Changes
