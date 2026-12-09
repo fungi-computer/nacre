@@ -1,5 +1,18 @@
 # @fungi.computer/nacre
 
+## 0.16.0
+
+### Minor Changes
+
+- Changes since 0.15.11:
+
+  - feat(agar): add the notice center and protocol 5 notices
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/agar@0.39.0
+
 ## 0.15.11
 
 ### Patch Changes

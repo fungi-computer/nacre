@@ -15,7 +15,7 @@ import type {
   AppNavigationState,
   AppStatusAction,
   AppStatusItem,
-  ToastInput,
+  NoticeInput,
 } from "@fungi.computer/agar";
 import type { AppOpenInput, AppRoleChoice } from "@fungi.computer/agar/apps";
 import type {
@@ -87,8 +87,8 @@ export type WorkbenchChildEvents = Readonly<{
   onNavigationState?: (state: AppNavigationState | null) => Promise<void>;
   /** The child's latest status readouts; an empty list once it disconnects. */
   onStatusItems?: (items: readonly AppStatusItem[]) => Promise<void>;
-  /** A transient notice the child asks its host to show. */
-  onToast?: (toast: ToastInput) => Promise<void>;
+  /** A desktop-reach notice the child sends its host. */
+  onNotice?: (notice: NoticeInput) => Promise<void>;
 }>;
 
 /** One mounted child App; every method proxies to its real host-owned mount. */
