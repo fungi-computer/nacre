@@ -1,6 +1,6 @@
 {
   "name": "@fungi.computer/nacre",
-  "version": "0.16.3",
+  "version": "0.16.4",
   "author": "Levi <levi@technomancy.dev>",
   "description": "The shell client for hosting Apps: workbench, command host, keys, commands, window manager and App directory rows",
   "type": "module",
@@ -62,7 +62,7 @@
     "smoke": "node test/stranger/runtime.mjs"
   },
   "dependencies": {
-    "@fungi.computer/agar": "0.40.2",
+    "@fungi.computer/agar": "0.40.3",
     "@fungi.computer/ear-tag": "0.3.2",
     "@fungi.computer/gills": "0.4.0",
     "@fungi.computer/mule": "0.4.4",
