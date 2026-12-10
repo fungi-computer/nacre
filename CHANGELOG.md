@@ -1,5 +1,14 @@
 # @fungi.computer/nacre
 
+## 0.16.3
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.40.2
+  - @fungi.computer/mule@0.4.4
+
 ## 0.16.2
 
 ### Patch Changes
