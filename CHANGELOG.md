@@ -1,5 +1,14 @@
 # @fungi.computer/nacre
 
+## 0.16.14
+
+### Patch Changes
+
+- Changes since 0.16.13:
+
+  - fix(local): launch private team apps without a public route
+  - fix(hub): open accepted private apps and honor journey decisions
+
 ## 0.16.13
 
 ### Patch Changes

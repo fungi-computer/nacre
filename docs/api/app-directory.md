@@ -215,7 +215,7 @@ const appDirectoryEntrySchema: ZodObject<{
      unavailable: "unavailable";
   }>;
   surface: ZodNullable<ZodObject<{
-     stableRoute: ZodString;
+     stableRoute: ZodNullable<ZodString>;
   }, $strict>>;
   surfacePath: ZodString;
 }, $strict>;
@@ -439,7 +439,7 @@ const appDirectoryResponseSchema: ZodLazy<ZodObject<{
         unavailable: "unavailable";
      }>;
      surface: ZodNullable<ZodObject<{
-        stableRoute: ZodString;
+        stableRoute: ZodNullable<ZodString>;
      }, $strict>>;
      surfacePath: ZodString;
      override: ZodNullable<ZodObject<{

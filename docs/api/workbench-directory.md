@@ -147,7 +147,7 @@ const workbenchDirectorySchema: ZodPipe<ZodObject<{
         unavailable: "unavailable";
      }>;
      surface: ZodNullable<ZodObject<{
-        stableRoute: ZodString;
+        stableRoute: ZodNullable<ZodString>;
      }, $strict>>;
      surfacePath: ZodString;
      computer: ZodOptional<ZodUnion<readonly [ZodObject<{

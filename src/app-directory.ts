@@ -132,8 +132,8 @@ export const appDirectoryEntrySchema = z.strictObject({
   /** The App's surface, or null when it has none. */
   surface: z
     .strictObject({
-      /** The route that identifies the surface across Releases. */
-      stableRoute: z.string().min(1),
+      /** The public Surface route, or null for a Team-owned private UI. */
+      stableRoute: z.string().min(1).nullable(),
     })
     .nullable(),
   /** The path, starting with a slash, where the surface is served. */
