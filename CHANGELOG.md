@@ -1,5 +1,17 @@
 # @fungi.computer/nacre
 
+## 0.16.31
+
+### Patch Changes
+
+- Changes since 0.16.30:
+
+  - fix(inkcap): declare go-to-file and fail the build when a command differs
+    from its declaration
+
+- Updated dependencies
+  - @fungi.computer/mule@0.4.7
+
 ## 0.16.30
 
 ### Patch Changes

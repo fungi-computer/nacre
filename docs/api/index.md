@@ -1822,6 +1822,12 @@ Re-exports [AppSurfaceCommandHost](command-host.md#appsurfacecommandhost)
 
 ---
 
+### matchesDeclaration
+
+Re-exports [matchesDeclaration](command-host.md#matchesdeclaration)
+
+---
+
 ### createAppSurfaceCommandHost
 
 Re-exports

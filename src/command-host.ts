@@ -360,7 +360,12 @@ function matchesPalette(
   return actual?.palette?.order === declared?.palette?.order;
 }
 
-function matchesDeclaration(
+/**
+ * The same comparison the command host makes before it accepts an App's
+ * commands: id, title, category, description and every projection must equal
+ * the Release declaration. Build-time proofs use this one function.
+ */
+export function matchesDeclaration(
   command: AppCommand,
   declaration: AppCommandDeclaration,
 ): boolean {
