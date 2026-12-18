@@ -1,5 +1,12 @@
 # @fungi.computer/nacre
 
+## 0.17.3
+
+### Patch Changes
+
+- @fungi.computer/agar@0.45.4
+  - @fungi.computer/puffball@0.26.2
+
 ## 0.17.2
 
 ### Patch Changes
