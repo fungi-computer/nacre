@@ -1,5 +1,36 @@
 # @fungi.computer/nacre
 
+## 0.17.0
+
+### Minor Changes
+
+- Changes since 0.16.31:
+
+  - fix(hub): show eligible app revisions on the permissions tab
+  - feat(hub): show updates for installed apps in settings
+  - fix(nacre): open Apps where the browser has no activation API
+  - fix(nacre): ask before a save without proof while another App is open
+  - fix(agar): an App copies in its own frame and proves the press behind a save
+  - fix(hub): keep an installed app on its version until a person moves it
+  - fix(oyster): count only the questions an App puts to its owner
+  - fix(oyster): keep an App from shaping its own permission question
+  - fix(apps): accept only the access an update's card listed
+  - fix(apps): hold an update that asks for more access until a person accepts
+    it
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.45.2
+  - @fungi.computer/ear-tag@0.3.3
+  - @fungi.computer/gills@0.4.1
+  - @fungi.computer/mule@0.4.8
+  - @fungi.computer/puffball@0.26.0
+
 ## 0.16.31
 
 ### Patch Changes

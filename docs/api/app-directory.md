@@ -50,6 +50,16 @@ An App directory row before host-specific permissions are attached.
 
 ---
 
+### HeldUpdateView
+
+```ts
+type HeldUpdateView = z.output<typeof heldUpdateViewSchema>;
+```
+
+Decoded update that waits for a person.
+
+---
+
 ### AppPermissionFacts
 
 ```ts
@@ -241,6 +251,34 @@ A host-resolved role selection; a surface address is not launch authority.
 
 ---
 
+### heldUpdateViewSchema
+
+```ts
+const heldUpdateViewSchema: ZodObject<{
+  releaseId: ZodString;
+  declaredOperationsDigest: ZodCustom<Sha256Digest, Sha256Digest>;
+  asksDigest: ZodCustom<Sha256Digest, Sha256Digest>;
+  state: ZodEnum<{
+     waiting: "waiting";
+     declined: "declined";
+  }>;
+  followsDefault: ZodOptional<ZodLiteral<true>>;
+  asks: ZodReadonly<ZodArray<ZodReadonly<ZodObject<{
+     label: ZodString;
+     description: ZodString;
+     warning: ZodNullable<ZodString>;
+     details: ZodReadonly<ZodArray<ZodString>>;
+     calls: ZodReadonly<ZodArray<ZodReadonly<ZodObject<..., ...>>>>;
+  }, $strict>>>>;
+}, $strict>;
+```
+
+An App update that asks for more access than the running version and waits for a
+person. An answer names the Release and the declared operations read here, so it
+can never approve something that was not shown.
+
+---
+
 ### appPermissionFactsSchema
 
 ```ts
@@ -342,6 +380,29 @@ const appPermissionFactsSchema: ZodObject<{
   }, $strict>;
   artifactDigest: ZodCustom<Sha256Digest, Sha256Digest>;
   canEdit: ZodBoolean;
+  update: ZodOptional<ZodObject<{
+     releaseId: ZodString;
+     declaredOperationsDigest: ZodCustom<Sha256Digest, Sha256Digest>;
+     asksDigest: ZodCustom<Sha256Digest, Sha256Digest>;
+     state: ZodEnum<{
+        waiting: "waiting";
+        declined: "declined";
+     }>;
+     followsDefault: ZodOptional<ZodLiteral<true>>;
+     asks: ZodReadonly<ZodArray<ZodReadonly<ZodObject<{
+        label: ZodString;
+        description: ZodString;
+        warning: ZodNullable<...>;
+        details: ZodReadonly<...>;
+        calls: ZodReadonly<...>;
+     }, $strict>>>>;
+  }, $strict>>;
+  availableUpdate: ZodOptional<ZodObject<{
+     releaseId: ZodString & ZodType<string & object, string, $ZodTypeInternals<string & object, string>>;
+     surfaceRoute: ZodString & ZodType<string & object, string, $ZodTypeInternals<string & object, string>>;
+     currentSequence: ZodInt;
+     nextSequence: ZodInt;
+  }, $strict>>;
 }, $strict>;
 ```
 
@@ -456,6 +517,8 @@ const appDirectoryResponseSchema: ZodLazy<ZodObject<{
         }, $strict>;
         artifactDigest: ZodCustom<Sha256Digest, Sha256Digest>;
         canEdit: ZodBoolean;
+        update: ZodOptional<ZodObject<..., ...>>;
+        availableUpdate: ZodOptional<ZodObject<..., ...>>;
      }, $strict>>;
   }, $strict>>;
   roles: ZodRecord<ZodString, ZodObject<{

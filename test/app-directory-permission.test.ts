@@ -182,3 +182,24 @@ it("lets a workbench row carry facts or none, and refuses the old policy", () =>
     }).apps[0],
   ).not.toHaveProperty("computerPermission");
 });
+
+it("bounds update offers to public Release ids and stable routes", () => {
+  const valid = {
+    releaseId: "rel_prints2",
+    surfaceRoute: "/prints",
+    currentSequence: 1,
+    nextSequence: 2,
+  };
+  const accepts = (offer: typeof valid) =>
+    appPermissionFactsSchema.safeParse({ ...facts, availableUpdate: offer })
+      .success;
+  expect(accepts(valid)).toBe(true);
+  expect(accepts({ ...valid, currentSequence: -1 })).toBe(false);
+  expect(accepts({ ...valid, nextSequence: Number.MAX_SAFE_INTEGER + 1 })).toBe(
+    false,
+  );
+  for (const releaseId of ["prints", "rel_" + "a".repeat(64)])
+    expect(accepts({ ...valid, releaseId })).toBe(false);
+  for (const surfaceRoute of ["../private", "/" + "a".repeat(64)])
+    expect(accepts({ ...valid, surfaceRoute })).toBe(false);
+});

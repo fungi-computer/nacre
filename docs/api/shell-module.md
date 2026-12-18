@@ -10,6 +10,56 @@
 
 ## Classes
 
+### AppAccessRefused
+
+A save the host will not accept however often the member presses Approve.
+
+#### Extends
+
+- `Error`
+
+#### Constructors
+
+##### Constructor
+
+```ts
+new AppAccessRefused(reason): AppAccessRefused;
+```
+
+###### Parameters
+
+| Parameter | Type                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `reason`  | `"refused"` \| `"changed"` \| `"not-owner"` \| `"signed-out"` \| `"gone"` |
+
+###### Returns
+
+[`AppAccessRefused`](#appaccessrefused)
+
+###### Overrides
+
+```ts
+Error.constructor;
+```
+
+#### Properties
+
+##### name
+
+```ts
+readonly name: "AppAccessRefused" = "AppAccessRefused";
+```
+
+Tells this refusal apart across bundles, where `instanceof` cannot.
+
+###### Overrides
+
+```ts
+Error.name;
+```
+
+---
+
 ### ShellModuleError
 
 The picked shell's module could not be loaded or does not fit the contract.
@@ -216,11 +266,11 @@ the shell renders the prompt and navigates its own Settings.
 
 #### Parameters
 
-| Parameter | Type                                                                                                     |
-| --------- | -------------------------------------------------------------------------------------------------------- |
-| `target`  | `Parameters`\<[`WorkbenchHostControls`](index.md#workbenchhostcontrols)\[`"requestAppAccess"`\]\>\[`0`\] |
-| `request` | `AppPermissionRequest`                                                                                   |
-| `dialog`  | `Readonly`\<\{ `ask`: `Promise`\<`AppPermissionOutcome`\>; `customize`: `"customize"`; \}\>              |
+| Parameter | Type                                                                                                        |
+| --------- | ----------------------------------------------------------------------------------------------------------- |
+| `target`  | `Parameters`\<[`WorkbenchHostControls`](index.md#workbenchhostcontrols)\[`"requestAppAccess"`\]\>\[`0`\]    |
+| `request` | `AppPermissionRequest`                                                                                      |
+| `dialog`  | `Readonly`\<\{ `ask`: `Promise`\<`AppPermissionOutcome`\>; `customize`: `"declined"` \| `"customize"`; \}\> |
 
 #### Returns
 
@@ -261,6 +311,27 @@ type ShellModule = Readonly<{
 What a host gets from a picked shell Release's module.
 
 ## Functions
+
+### endsAppAccessRequest()
+
+```ts
+function endsAppAccessRequest(cause): boolean;
+```
+
+Whether this failed save ends the request; the shell and host may be separate
+bundles.
+
+#### Parameters
+
+| Parameter | Type      |
+| --------- | --------- |
+| `cause`   | `unknown` |
+
+#### Returns
+
+`boolean`
+
+---
 
 ### importShellModule()
 

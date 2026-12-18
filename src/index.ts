@@ -20,4 +20,7 @@ export {
   type AppDirectoryEntry,
   type AppDirectoryGill,
 } from "./app-directory.js";
-export { createBrowserActionHandler } from "./browser-actions.js";
+export {
+  createBrowserActionHandler,
+  type AskToSave,
+} from "./browser-actions.js";

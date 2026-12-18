@@ -159,6 +159,8 @@ const workbenchDirectorySchema: ZodPipe<ZodObject<{
         declaredOperations: ZodObject<..., ...>;
         artifactDigest: ZodCustom<..., ...>;
         canEdit: ZodBoolean;
+        update: ZodOptional<...>;
+        availableUpdate: ZodOptional<...>;
      }, $strict>>>;
   }, $strip>>;
   computer: ZodOptional<ZodObject<{

@@ -52,6 +52,29 @@ export type ShellPlatformControls = Readonly<{
   dispose(): void;
 }>;
 
+const refusedAccess = {
+  changed:
+    "this App's permissions were changed somewhere else, so nothing was saved. Ask again to see them",
+  "not-owner": "only an owner can approve this",
+  "signed-out": "you're signed out. Sign in and ask again",
+  gone: "this App is no longer installed",
+  refused: "the server refused this change, so nothing was saved",
+} as const;
+
+/** A save the host will not accept however often the member presses Approve. */
+export class AppAccessRefused extends Error {
+  /** Tells this refusal apart across bundles, where `instanceof` cannot. */
+  override readonly name = "AppAccessRefused";
+  constructor(reason: keyof typeof refusedAccess) {
+    super(refusedAccess[reason]);
+  }
+}
+
+/** Whether this failed save ends the request; the shell and host may be separate bundles. */
+export function endsAppAccessRequest(cause: unknown): boolean {
+  return cause instanceof Error && cause.name === "AppAccessRefused";
+}
+
 /**
  * A host's App-access flow. The host owns admission, current grants and saving;
  * the shell renders the prompt and navigates its own Settings.
@@ -76,12 +99,15 @@ export type RequestShellAppAccess = (
         others?: AppPermissionRequest | undefined;
         /** A host refusal is visible and cannot be converted into an Allow. */
         refusal?: Readonly<{ code: string; message: string }>;
-        /** Commit through the host; false means refusal, rejection permits retry. */
+        /**
+         * Commit through the host; true means saved. A rejection says why not:
+         * an {@link AppAccessRefused} ends the request, any other permits retry.
+         */
         allow(): Promise<boolean>;
       }>,
     ): Promise<AppPermissionOutcome>;
-    /** Open this installation's Settings, or the App chooser for null. */
-    customize(installationId: string | null): "customize";
+    /** Open this installation's Settings, or the App chooser for null; may decline instead. */
+    customize(installationId: string | null): "customize" | "declined";
   }>,
 ) => Promise<AppPermissionOutcome>;
 

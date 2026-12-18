@@ -6,7 +6,11 @@ import {
   appCallsSchema,
 } from "@fungi.computer/puffball/app";
 import { hostActorSchema } from "@fungi.computer/puffball/app-method-runtime";
-import { sha256DigestSchema as effectSha256DigestSchema } from "@fungi.computer/puffball/effect";
+import {
+  releaseIdSchema,
+  stableRouteSchema,
+  sha256DigestSchema as effectSha256DigestSchema,
+} from "@fungi.computer/puffball/effect";
 import {
   appDeclaredGillSchema,
   appGillParamsSchema,
@@ -262,6 +266,64 @@ const declaredOperationsSchema = z.strictObject({
 });
 
 /**
+ * An App update that asks for more access than the running version and waits
+ * for a person. An answer names the Release and the declared operations read
+ * here, so it can never approve something that was not shown.
+ */
+export const heldUpdateViewSchema = z.strictObject({
+  /** The Release that waits. */
+  releaseId: z.string().min(1),
+  /** Digest of what that Release can do, as shown here. */
+  declaredOperationsDigest: sha256DigestSchema,
+  /** Digest of exactly what `asks` lists; an answer to anything else is refused. */
+  asksDigest: sha256DigestSchema,
+  /** Waiting for an answer, or declined and still available. */
+  state: z.enum({
+    /** Nobody has answered yet. */
+    waiting: "waiting",
+    /** A person kept the running version; the update can still be taken. */
+    declined: "declined",
+  }),
+  /**
+   * The App follows its platform's default, so it still gets that default's
+   * later versions after a decline; absent when it stays on one version.
+   */
+  followsDefault: z.literal(true).optional(),
+  /** Everything the update adds, in the permission catalog's words. */
+  asks: z
+    .array(
+      z
+        .strictObject({
+          /** The permission's name. */
+          label: z.string().min(1),
+          /** What the permission allows. */
+          description: z.string().min(1),
+          /** What to consider before allowing it, or null. */
+          warning: z.string().nullable(),
+          /** The exact new operations, when the label alone would not say. */
+          details: z.array(z.string().min(1)).readonly(),
+          /** Methods of other Apps it would call, as the App itself wrote them. */
+          calls: z
+            .array(
+              z
+                .strictObject({
+                  /** The other App's id. */
+                  appId: z.string().min(1),
+                  /** The method's name in that App. */
+                  method: z.string().min(1),
+                })
+                .readonly(),
+            )
+            .readonly(),
+        })
+        .readonly(),
+    )
+    .readonly(),
+});
+/** Decoded update that waits for a person. */
+export type HeldUpdateView = z.output<typeof heldUpdateViewSchema>;
+
+/**
  * What one App row says about permissions: the Team's stored approvals (null
  * when no installation exists yet), the Release's declared operations, the
  * artifact digest and whether the viewer may edit. A save pins the artifact
@@ -276,6 +338,21 @@ export const appPermissionFactsSchema = z.strictObject({
   artifactDigest: sha256DigestSchema,
   /** Whether the person reading the row may change its permissions. */
   canEdit: z.boolean(),
+  /** An update that asks for more and waits for a person; absent when none. */
+  update: heldUpdateViewSchema.optional(),
+  /** A newer public Release the person may select. Selection still checks access. */
+  availableUpdate: z
+    .strictObject({
+      /** Exact Release to select, even if the surface moves again. */
+      releaseId: z.string().max(67).refine(Schema.is(releaseIdSchema)),
+      /** The installed App's public surface. */
+      surfaceRoute: z.string().max(64).refine(Schema.is(stableRouteSchema)),
+      /** Public Surface revision for the installed Release. */
+      currentSequence: z.int().nonnegative(),
+      /** Public Surface revision for the offered Release. */
+      nextSequence: z.int().nonnegative(),
+    })
+    .optional(),
 });
 /** Decoded permission facts attached to an App directory row. */
 export type AppPermissionFacts = z.output<typeof appPermissionFactsSchema>;

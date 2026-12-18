@@ -546,6 +546,26 @@ TeamWorkbenchHostHandle.reportAgentSessionSelection;
 
 ## Type Aliases
 
+### AskToSave
+
+```ts
+type AskToSave = (question) => Promise<boolean>;
+```
+
+The host's question when it cannot tell whose press asked for a save.
+
+#### Parameters
+
+| Parameter  | Type                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------- |
+| `question` | `Readonly`\<\{ `appName`: `string`; `fileName`: `string`; `signal`: `AbortSignal`; \}\> |
+
+#### Returns
+
+`Promise`\<`boolean`\>
+
+---
+
 ### TeamWorkbenchChildEvents
 
 ```ts
@@ -1727,23 +1747,26 @@ One page of a host's Team Computer inventory.
 ```ts
 function createBrowserActionHandler(
   options,
-): (request) => Promise<AppBrowserActionOutcome>;
+): (file, request?) => Promise<AppBrowserActionOutcome>;
 ```
 
-Browser effects stay in the trusted host, bound to one mounted App frame.
+Save files for one mounted App frame. The press must be the App's own: the
+browser's evidence decides where it exists. Without it, a press that may have
+been the host's or another App's is settled by asking the person.
 
 #### Parameters
 
-| Parameter            | Type                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| `options`            | \{ `frame`: `HTMLIFrameElement`; `hostWindow`: `Window`; `signal`: `AbortSignal`; \} |
-| `options.frame`      | `HTMLIFrameElement`                                                                  |
-| `options.hostWindow` | `Window`                                                                             |
-| `options.signal`     | `AbortSignal`                                                                        |
+| Parameter            | Type                                                                                                                         |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `options`            | \{ `frame`: `HTMLIFrameElement`; `hostWindow`: `Window`; `signal`: `AbortSignal`; `askToSave`: [`AskToSave`](#asktosave); \} |
+| `options.frame`      | `HTMLIFrameElement`                                                                                                          |
+| `options.hostWindow` | `Window`                                                                                                                     |
+| `options.signal`     | `AbortSignal`                                                                                                                |
+| `options.askToSave`  | [`AskToSave`](#asktosave)                                                                                                    |
 
 #### Returns
 
-(`request`) => `Promise`\<`AppBrowserActionOutcome`\>
+(`file`, `request?`) => `Promise`\<`AppBrowserActionOutcome`\>
 
 ## References
 
