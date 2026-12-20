@@ -1,5 +1,26 @@
 # @fungi.computer/nacre
 
+## 0.18.3
+
+### Patch Changes
+
+- Changes since 0.18.2:
+
+  - fix(tooling): pack each package once for every stranger proof
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.46.3
+  - @fungi.computer/ear-tag@0.3.4
+  - @fungi.computer/gills@0.4.2
+  - @fungi.computer/mule@0.4.11
+  - @fungi.computer/puffball@0.26.7
+  - @fungi.computer/whistle@0.5.0
+
 ## 0.18.2
 
 ### Patch Changes
