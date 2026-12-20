@@ -344,6 +344,70 @@ it("reports a failed mutation with its phase and the original generation", async
 });
 
 describe("window navigation activations", () => {
+  it("publishes view-only changes and refuses selected, stale and retired view activations", async () => {
+    let publish: ((state: AppNavigationState | null) => void) | undefined;
+    const delivered: unknown[] = [];
+    const manager = createWindowManager<Launch, Container>({
+      createContainer: ({ windowId }) => ({ paneId: windowId }),
+      mount: (_container, _launch, _signal, events) => {
+        publish = events.onNavigationState;
+        return {
+          ...host(() => undefined),
+          activateNavigation: (activation) => {
+            delivered.push(activation);
+            return true;
+          },
+        };
+      },
+    });
+    await manager.open(launch("grove"));
+    const state = {
+      canGoBack: false,
+      canGoForward: false,
+      views: [
+        { id: "inbox", label: "Inbox" },
+        { id: "approvals", label: "Approvals" },
+      ],
+      view: "inbox",
+    };
+    publish?.(state);
+    await expect(
+      manager.activateNavigation("grove", { kind: "view", viewId: "inbox" }),
+    ).resolves.toBe(false);
+    await expect(
+      manager.activateNavigation("grove", {
+        kind: "view",
+        viewId: "approvals",
+      }),
+    ).resolves.toBe(true);
+    publish?.({ ...state, view: "approvals" });
+    await expect(
+      manager.activateNavigation("grove", {
+        kind: "view",
+        viewId: "approvals",
+      }),
+    ).resolves.toBe(false);
+    await expect(
+      manager.activateNavigation("grove", { kind: "view", viewId: "inbox" }),
+    ).resolves.toBe(true);
+    await expect(
+      manager.activateNavigation("grove", { kind: "view", viewId: "gone" }),
+    ).resolves.toBe(false);
+    publish?.({ ...state, views: [{ id: "inbox", label: "Inbox" }] });
+    await expect(
+      manager.activateNavigation("grove", {
+        kind: "view",
+        viewId: "approvals",
+      }),
+    ).resolves.toBe(false);
+    publish?.(null);
+    await expect(
+      manager.activateNavigation("grove", { kind: "view", viewId: "inbox" }),
+    ).resolves.toBe(false);
+    expect(delivered).toHaveLength(2);
+    await manager.dispose();
+  });
+
   it("delivers only crumbs and enabled commands the App publishes now", async () => {
     const delivered: unknown[] = [];
     let publish: ((state: AppNavigationState | null) => void) | undefined;

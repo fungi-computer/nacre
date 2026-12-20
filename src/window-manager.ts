@@ -116,12 +116,21 @@ function sameNavigation(
     current.canGoBack === next.canGoBack &&
     current.canGoForward === next.canGoForward &&
     current.title === next.title &&
+    current.view === next.view &&
     JSON.stringify([
+      current.views,
       current.crumbs,
       current.primary,
       current.menu,
       current.status,
-    ]) === JSON.stringify([next.crumbs, next.primary, next.menu, next.status])
+    ]) ===
+      JSON.stringify([
+        next.views,
+        next.crumbs,
+        next.primary,
+        next.menu,
+        next.status,
+      ])
   );
 }
 

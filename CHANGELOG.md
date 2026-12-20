@@ -1,5 +1,18 @@
 # @fungi.computer/nacre
 
+## 0.18.0
+
+### Minor Changes
+
+- Changes since 0.17.15:
+
+  - feat(chrome): publish App views in one window bar
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/agar@0.46.0
+
 ## 0.17.15
 
 ### Patch Changes
