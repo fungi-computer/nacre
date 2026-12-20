@@ -32,7 +32,7 @@ export type TeamWorkbenchChildEvents = WorkbenchChildEvents &
  * in its own sandboxed frame with its own separately resolved approvals.
  */
 export type TeamWorkbenchHostHandle = {
-  /** Host-owned setup facts, including the Team’s conversational completion. */
+  /** Host-owned setup facts: the Team’s conversational completion and, when the final step was refused, why. */
   readonly setup: WorkbenchSetupPort | undefined;
   /** The authenticated Team hosting this dashboard; the caller parses it. */
   team(): Promise<WhistleJsonValue>;

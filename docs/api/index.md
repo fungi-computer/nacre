@@ -50,6 +50,7 @@ get setup():
   | Readonly<{
   read: Promise<Readonly<{
      completion?: "unknown" | "pending" | "finished";
+     completionRefusal?: string;
      models: SetupState;
      media: SetupState;
      git: SetupState;
@@ -71,11 +72,12 @@ The host’s subscribed setup facts, shared with the shell and hosted Apps.
 ###### Returns
 
 \| `Readonly`\<\{ `read`: `Promise`\<`Readonly`\<\{ `completion?`: `"unknown"`
-\| `"pending"` \| `"finished"`; `models`: `SetupState`; `media`: `SetupState`;
-`git`: `SetupState`; `terminal`: `"unknown"` \| `"missing"` \| `"ready"` \|
-`"exec-only"`; `terminalReason?`: `string`; `computer?`: `Readonly`\<\{ `state`:
-`"queued"`; `position`: `number`; \}\>; \}\>\>; `subscribe`: () => `void`;
-`open`: `Promise`\<`SetupOutcome`\>; \}\> \| `undefined`
+\| `"pending"` \| `"finished"`; `completionRefusal?`: `string`; `models`:
+`SetupState`; `media`: `SetupState`; `git`: `SetupState`; `terminal`:
+`"unknown"` \| `"missing"` \| `"ready"` \| `"exec-only"`; `terminalReason?`:
+`string`; `computer?`: `Readonly`\<\{ `state`: `"queued"`; `position`: `number`;
+\}\>; \}\>\>; `subscribe`: () => `void`; `open`: `Promise`\<`SetupOutcome`\>;
+\}\> \| `undefined`
 
 ###### Implementation of
 
@@ -599,7 +601,8 @@ sandboxed frame with its own separately resolved approvals.
 readonly setup: WorkbenchSetupPort | undefined;
 ```
 
-Host-owned setup facts, including the Team’s conversational completion.
+Host-owned setup facts: the Team’s conversational completion and, when the final
+step was refused, why.
 
 ##### retryInstall?
 
@@ -1041,6 +1044,7 @@ type WorkbenchSetupPort = Readonly<{
   read: Promise<
     Readonly<{
       completion?: "unknown" | "pending" | "finished";
+      completionRefusal?: string;
       models: SetupState;
       media: SetupState;
       git: SetupState;

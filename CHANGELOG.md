@@ -1,5 +1,16 @@
 # @fungi.computer/nacre
 
+## 0.18.6
+
+### Patch Changes
+
+- Changes since 0.18.5:
+
+  - fix(nacre): say the setup facts carry the refusal reason
+
+- Updated dependencies
+  - @fungi.computer/agar@0.46.6
+
 ## 0.18.5
 
 ### Patch Changes
