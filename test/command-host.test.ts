@@ -1,6 +1,10 @@
 import { AppError } from "@fungi.computer/agar/errors";
 import type { AppHostHandlers } from "@fungi.computer/agar/host";
-import { createWhistle, type WhistleRuntime } from "@fungi.computer/whistle";
+import {
+  createWhistle,
+  WhistleAgentAuthority,
+  type WhistleRuntime,
+} from "@fungi.computer/whistle";
 import { describe, expect, it, vi } from "vitest";
 import {
   commandPaletteReservedChordForPlatform,
@@ -36,10 +40,12 @@ describe("Hub App surface command host", () => {
     const invoke = vi.fn<Invoke>(() => Promise.resolve("first"));
     try {
       const lease = await first.handlers.registerCommands({
+        agentAuthority: new WhistleAgentAuthority("automatic"),
         commands: [paint, human],
         invoke,
       });
       await other.handlers.registerCommands({
+        agentAuthority: new WhistleAgentAuthority("automatic"),
         commands: [paint],
         invoke: () => Promise.resolve("other"),
       });
@@ -81,6 +87,7 @@ describe("Hub App surface command host", () => {
       first.dispose();
       const next = host.mount("first", [paint]);
       await next.handlers.registerCommands({
+        agentAuthority: new WhistleAgentAuthority("automatic"),
         commands: [paint],
         invoke: () => Promise.resolve("replacement"),
       });
@@ -271,6 +278,7 @@ describe("Hub App surface command host", () => {
     ]);
     try {
       await mount.handlers.registerCommands({
+        agentAuthority: new WhistleAgentAuthority("automatic"),
         commands: [
           {
             category: "Image generation",
@@ -847,7 +855,7 @@ it("a pane admits only its own snapshot under human, programmatic and agent orig
     expect(await first.execute(globalId, { origin: "menu" })).toEqual({
       status: "missing",
     });
-    for (const origin of ["programmatic", "agent"] as const) {
+    for (const origin of ["programmatic"] as const) {
       expect(await first.execute(ownId, { origin })).toMatchObject({
         status: "handled",
         result: "own",
@@ -857,6 +865,11 @@ it("a pane admits only its own snapshot under human, programmatic and agent orig
         result: "global",
       });
     }
+    for (const key of [ownId, globalId])
+      expect(await first.execute(key, { origin: "agent" })).toMatchObject({
+        status: "failed",
+        error: { code: "human_confirmation_required" },
+      });
     host.focus("a");
     expect(await first.execute(ownId, { origin: "menu" })).toMatchObject({
       status: "handled",
@@ -866,7 +879,7 @@ it("a pane admits only its own snapshot under human, programmatic and agent orig
       result: "global",
     });
     expect(foreign).not.toHaveBeenCalled();
-    expect(own).toHaveBeenCalledTimes(3);
+    expect(own).toHaveBeenCalledTimes(2);
   } finally {
     host.dispose();
   }

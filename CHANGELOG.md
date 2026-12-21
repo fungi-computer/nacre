@@ -1,5 +1,18 @@
 # @fungi.computer/nacre
 
+## 0.18.10
+
+### Patch Changes
+
+- Changes since 0.18.9:
+
+  - fix(whistle): guard native agent execution and form schemas
+
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.47.0
+  - @fungi.computer/whistle@0.6.0
+
 ## 0.18.9
 
 ### Patch Changes

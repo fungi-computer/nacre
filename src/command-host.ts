@@ -507,7 +507,7 @@ export function createAppSurfaceCommandHost(
         if (reservedBindings.has(binding.trim().toLowerCase()))
           throw new Error("App commands cannot bind the reserved leader chord");
     }
-    return {
+    const contribution: WhistleContribution = {
       sourceId: mount.id,
       namespace: mount.id,
       scope: mount.id,
@@ -540,6 +540,9 @@ export function createAppSurfaceCommandHost(
         return converted;
       }),
     };
+    if (input.agentAuthority !== undefined)
+      Object.assign(contribution, { agentAuthority: input.agentAuthority });
+    return contribution;
   };
 
   const mount = (
