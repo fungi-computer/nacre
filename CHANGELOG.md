@@ -1,5 +1,13 @@
 # @fungi.computer/nacre
 
+## 0.18.9
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/puffball@0.26.11
+  - @fungi.computer/agar@0.46.9
+
 ## 0.18.8
 
 ### Patch Changes
