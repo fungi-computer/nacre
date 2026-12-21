@@ -1,5 +1,14 @@
 # @fungi.computer/nacre
 
+## 0.18.11
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.48.0
+  - @fungi.computer/whistle@0.6.1
+
 ## 0.18.10
 
 ### Patch Changes
