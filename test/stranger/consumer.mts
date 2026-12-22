@@ -1,5 +1,5 @@
+import { WorkbenchHost } from "@fungi.computer/nacre/workbench-host";
 import {
-  WorkbenchHost,
   type WorkbenchHostOptions,
   type TeamWorkbenchHostHandle,
 } from "@fungi.computer/nacre/workbench";

@@ -74,12 +74,19 @@ exports are available through focused entries:
 
 | Entry              | Contract                                                                            |
 | ------------------ | ----------------------------------------------------------------------------------- |
-| `./workbench`      | Workbench host contract, shared child-window host, Gill layout and arranger shapes. |
+| `./workbench`      | Workbench data contract, Gill layout and arranger shapes.                           |
 | `./command-host`   | A Whistle graph that admits mounted commands against verified Release declarations. |
 | `./keys`           | DOM key dispatch and shared chord matching.                                         |
 | `./commands`       | Window, App picker and command palette declarations over host callbacks.            |
 | `./window-manager` | Window generations, visibility, navigation, cancellation and disposal.              |
 | `./app-directory`  | App addresses, reusable directory rows and catalog metadata.                        |
+
+`./workbench-host` supplies the child-window host implementation. Import it only
+in the host entry loaded when the shell opens; data callers use `./workbench`.
+The host loads its child command graph when a child mounts and its Agent command
+owner when a Session is selected. Cancellation or disposal during these imports
+withdraws the pending work; selecting another window invalidates old Agent
+views. Human-class authority remains checked by Whistle.
 
 `./shell-module` is the contract between a host and the shell it runs, and is
 imported on its own rather than through the root entry. A shell Release exports

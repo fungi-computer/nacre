@@ -8,6 +8,7 @@ const keys = await import("@fungi.computer/nacre/keys");
 const commands = await import("@fungi.computer/nacre/commands");
 const windows = await import("@fungi.computer/nacre/window-manager");
 const workbench = await import("@fungi.computer/nacre/workbench");
+const { WorkbenchHost } = await import("@fungi.computer/nacre/workbench-host");
 await import("@fungi.computer/nacre/app-directory");
 assert.equal(shell.createWindowManager, windows.createWindowManager);
 assert.equal(
@@ -50,7 +51,8 @@ await shellWindows.dispose();
 assert.equal(shellDisposals, 1);
 assert.equal(shellWindows.read().windows.length, 0);
 
-assert.equal(workbench.WorkbenchHost.name, "WorkbenchHost");
+assert.equal(WorkbenchHost.name, "WorkbenchHost");
+assert.equal("WorkbenchHost" in workbench, false);
 
 for (const name of ["appDirectoryResponseSchema", "appPermissionFactsSchema"]) {
   assert.equal(name in shell, false, `Private Team contract leaked: ${name}`);

@@ -199,9 +199,3 @@ Re-exports [TeamWorkbenchHostHandle](index.md#teamworkbenchhosthandle)
 ### TeamWorkbenchChildEvents
 
 Re-exports [TeamWorkbenchChildEvents](index.md#teamworkbenchchildevents)
-
----
-
-### WorkbenchHost
-
-Re-exports [WorkbenchHost](index.md#workbenchhost)

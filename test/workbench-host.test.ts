@@ -1,36 +1,44 @@
 // @vitest-environment jsdom
 import { setImmediate } from "node:timers/promises";
 import { expect, it, vi } from "vitest";
+import { WhistleAgentAuthority } from "@fungi.computer/whistle";
 import { WorkbenchHost } from "../src/workbench-host.js";
-import type { WorkbenchPreparedChild } from "../src/workbench-host-types.js";
+import type {
+  WorkbenchHostOptions,
+  WorkbenchPreparedChild,
+} from "../src/workbench-host-types.js";
 
 /** Real child handle over an independently controlled host-resource lifetime. */
 function childWorkbench(
   dispose: WorkbenchPreparedChild["dispose"],
   retryInstall?: (installationId: string) => Promise<void>,
+  prepareChild?: WorkbenchHostOptions["prepareChild"],
 ) {
   const unavailable = (): never => {
     throw new Error("This fixture does not offer account or platform services");
   };
+  const report = vi.fn<WorkbenchHostOptions["reportAgentSessionSelection"]>();
   const workbench = new WorkbenchHost({
     hostWindow: window,
     resolveLaunch: (input) => ({ launch: input }),
-    prepareChild: () =>
-      Promise.resolve({
-        commands: [],
-        dispose,
-        mount: () =>
-          Promise.resolve({
-            setVisibility: () => Promise.resolve(),
-            reconfigure: () => Promise.resolve(),
-            requestClose: () => Promise.resolve(true),
-            requestBack: () => Promise.resolve(false),
-            requestForward: () => Promise.resolve(false),
-            activateNavigation: () => Promise.resolve(false),
-            activateStatus: () => Promise.resolve(false),
-            dispose: () => undefined,
-          }),
-      }),
+    prepareChild:
+      prepareChild ??
+      (() =>
+        Promise.resolve({
+          commands: [],
+          dispose,
+          mount: () =>
+            Promise.resolve({
+              setVisibility: () => Promise.resolve(),
+              reconfigure: () => Promise.resolve(),
+              requestClose: () => Promise.resolve(true),
+              requestBack: () => Promise.resolve(false),
+              requestForward: () => Promise.resolve(false),
+              activateNavigation: () => Promise.resolve(false),
+              activateStatus: () => Promise.resolve(false),
+              dispose: () => undefined,
+            }),
+        })),
     services: {
       team: unavailable,
       computers: unavailable,
@@ -55,24 +63,30 @@ function childWorkbench(
         requestAppAccess: unavailable,
       },
     },
-    reportAgentSessionSelection: unavailable,
+    reportAgentSessionSelection: report,
     log: unavailable,
   });
-  const mount = () =>
+  const mount = (
+    events: Parameters<WorkbenchHost["mount"]>[2] = {
+      onAgentSessionSelection: () => Promise.resolve(),
+    },
+    windowId = "one",
+    signal = new AbortController().signal,
+  ) =>
     workbench.mount(
       document.createElement("div"),
       {
-        windowId: "one",
+        windowId,
         appId: "app",
         surfaceId: "surface",
         releaseId: "release",
         href: "/surface",
         openRequest: null,
       },
-      { onAgentSessionSelection: () => Promise.resolve() },
-      new AbortController().signal,
+      events,
+      signal,
     );
-  return Object.assign(mount, { workbench });
+  return Object.assign(mount, { workbench, report });
 }
 
 it("keeps overlapping child disposal pending until the window identity is released", async () => {
@@ -127,4 +141,183 @@ it("offers no Agent read: the host contract has no agent member", () => {
   expect("agent" in workbench).toBe(false);
   // @ts-expect-error The contract no longer names an Agent read.
   void workbench.agent;
+});
+
+it("withdraws Agent App opening as soon as window disposal begins, even while cleanup is pending", async () => {
+  const cleanup = Promise.withResolvers<undefined>();
+  const mount = childWorkbench(() => cleanup.promise);
+  const open = vi.fn(() => Promise.resolve());
+  const child = await mount({
+    onAgentSessionSelection: () => Promise.resolve(),
+    onAppOpen: open,
+    onAppRole: () => Promise.resolve(null),
+  });
+  await mount.workbench.reportAgentSessionSelection("one", {
+    agentId: "agent",
+    sessionId: "session",
+  });
+  const commands = mount.report.mock.lastCall?.[2];
+  if (commands === undefined)
+    throw new Error("Mounted command graph was not reported");
+  expect(
+    await commands.execute(
+      { namespace: "host-apps", id: "open" },
+      { origin: "agent", arguments: { appId: "inkcap" } },
+    ),
+  ).toMatchObject({ status: "handled" });
+  expect(open).toHaveBeenCalledOnce();
+  open.mockClear();
+  const closing = child.dispose();
+  try {
+    const result = await commands.execute(
+      { namespace: "host-apps", id: "open" },
+      { origin: "agent", arguments: { appId: "inkcap" } },
+    );
+    expect(result.status).not.toBe("handled");
+    expect(open).not.toHaveBeenCalled();
+  } finally {
+    cleanup.resolve(undefined);
+    await closing;
+  }
+});
+
+it("Hub Agent sees only opening and its selected window, and cannot retain another selection", async () => {
+  const invoked: string[] = [];
+  const command = {
+    id: "edit",
+    title: "Edit",
+    category: "App",
+    projections: { agent: {} },
+  };
+  const mount = childWorkbench(
+    () => Promise.resolve(),
+    undefined,
+    (launch) =>
+      Promise.resolve({
+        commands: [command],
+        dispose: () => Promise.resolve(),
+        mount: async (options) => {
+          await options.commands.handlers.registerCommands({
+            commands: [command],
+            agentAuthority: new WhistleAgentAuthority(
+              launch.windowId === "human" ? "human" : "automatic",
+            ),
+            invoke: () => {
+              invoked.push(launch.windowId);
+              return Promise.resolve(null);
+            },
+          });
+          return {
+            setVisibility: () => Promise.resolve(undefined),
+            reconfigure: () => Promise.resolve(undefined),
+            requestClose: () => Promise.resolve(true),
+            requestBack: () => Promise.resolve(false),
+            requestForward: () => Promise.resolve(false),
+            activateNavigation: () => Promise.resolve(false),
+            activateStatus: () => Promise.resolve(false),
+            dispose: () => undefined,
+          };
+        },
+      }),
+  );
+  const events = {
+    onAgentSessionSelection: () => Promise.resolve(undefined),
+    onAppOpen: () => Promise.resolve(undefined),
+    onAppRole: () => Promise.resolve(null),
+  };
+  const children = await Promise.all([
+    mount(events),
+    mount(events, "other"),
+    mount(events, "human"),
+  ]);
+  const select = async (id: string) => {
+    await mount.workbench.reportAgentSessionSelection(id, {
+      agentId: "agent",
+      sessionId: "session",
+    });
+    const view = mount.report.mock.lastCall?.[2];
+    if (view === undefined) throw new Error("Missing Hub Agent command view");
+    return view;
+  };
+  try {
+    const selected = await select("one");
+    expect(selected.snapshot().agent.map((row) => row.command)).toEqual([
+      { namespace: "host-apps", id: "open" },
+      { namespace: "host-apps", id: "open-file" },
+      { namespace: "one", id: "edit" },
+    ]);
+    expect(
+      await selected.execute(
+        { namespace: "other", id: "edit" },
+        { origin: "agent" },
+      ),
+    ).toEqual({ status: "missing" });
+    expect(
+      await selected.execute(
+        { namespace: "one", id: "edit" },
+        { origin: "agent" },
+      ),
+    ).toMatchObject({ status: "handled" });
+    const other = await select("other");
+    expect(selected.snapshot().agent).toEqual([]);
+    expect(
+      await selected.execute(
+        { namespace: "one", id: "edit" },
+        { origin: "agent" },
+      ),
+    ).toEqual({ status: "missing" });
+    expect(
+      await other.execute(
+        { namespace: "other", id: "edit" },
+        { origin: "agent" },
+      ),
+    ).toMatchObject({ status: "handled" });
+    const human = await select("human");
+    expect(
+      await human.execute(
+        { namespace: "human", id: "edit" },
+        { origin: "agent" },
+      ),
+    ).toMatchObject({
+      status: "failed",
+      error: { code: "human_confirmation_required" },
+    });
+    expect(invoked).toEqual(["one", "other"]);
+  } finally {
+    await Promise.all(children.map((child) => child.dispose()));
+  }
+});
+
+it("releases a window identity when mounting is cancelled during the lazy opening import", async () => {
+  const mount = childWorkbench(() => Promise.resolve());
+  const events = {
+    onAgentSessionSelection: () => Promise.resolve(),
+    onAppOpen: () => Promise.resolve(),
+    onAppRole: () => Promise.resolve(null),
+  };
+  const stop = new AbortController();
+  const cancelled = mount(events, "cancelled", stop.signal);
+  stop.abort(new Error("Window opening cancelled"));
+  await expect(cancelled).rejects.toThrow("Window opening cancelled");
+  const replacement = await mount(events, "cancelled");
+  await replacement.dispose();
+});
+
+it("does not attach a selection waiting on imports to a replacement window", async () => {
+  vi.resetModules();
+  const mount = childWorkbench(() => Promise.resolve());
+  const old = await mount();
+  const pending = mount.workbench.reportAgentSessionSelection("one", {
+    agentId: "agent",
+    sessionId: "session",
+  });
+  await old.dispose();
+  const replacement = await mount();
+  try {
+    await pending;
+    expect(mount.report).not.toHaveBeenCalled();
+  } finally {
+    await replacement.dispose();
+    vi.resetModules();
+  }
 });

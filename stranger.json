@@ -20,6 +20,8 @@
     "package/dist/website-channels.js",
     "package/dist/window-manager.d.ts",
     "package/dist/window-manager.js",
+    "package/dist/workbench-agent-commands.d.ts",
+    "package/dist/workbench-agent-commands.js",
     "package/dist/workbench-contract.d.ts",
     "package/dist/workbench-contract.js",
     "package/dist/workbench-directory.d.ts",
@@ -42,6 +44,7 @@
     "package/docs/api/website-channels.md",
     "package/docs/api/window-manager.md",
     "package/docs/api/workbench-directory.md",
+    "package/docs/api/workbench-host.md",
     "package/docs/api/workbench.md",
     "package/package.json"
   ],

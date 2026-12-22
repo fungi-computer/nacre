@@ -19,4 +19,5 @@
 | [website-channels](website-channels.md)       | -           |
 | [window-manager](window-manager.md)           | -           |
 | [workbench-directory](workbench-directory.md) | -           |
+| [workbench-host](workbench-host.md)           | -           |
 | [workbench](workbench.md)                     | -           |

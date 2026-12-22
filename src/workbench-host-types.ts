@@ -10,7 +10,7 @@ import type {
   SetupNeed,
   SetupOutcome,
 } from "@fungi.computer/agar";
-import type { WhistleJsonValue } from "@fungi.computer/whistle";
+import type { WhistleJsonValue, WhistleRuntime } from "@fungi.computer/whistle";
 import type {
   AppCommandDeclaration,
   AppSurfaceCommandMount,
@@ -182,6 +182,7 @@ export type WorkbenchHostOptions = Readonly<{
   reportAgentSessionSelection(
     windowId: string,
     selection: AgentSessionSelection | null,
+    commands: Pick<WhistleRuntime, "snapshot" | "execute">,
   ): void;
   /** What the embedding host offers beyond App windows. */
   platform: Readonly<{

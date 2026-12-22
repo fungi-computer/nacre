@@ -1,3 +1,5 @@
+import type { WorkbenchAgentCommands } from "./workbench-agent-commands.js";
+import type { AppOpenController } from "@fungi.computer/agar/host";
 import type {
   TeamWorkbenchHostHandle,
   TeamWorkbenchChildEvents,
@@ -22,9 +24,9 @@ import {
   type WorkbenchCommandInvocation,
   type WorkbenchPlatformDestination,
 } from "./workbench-model.js";
-import {
-  createAppSurfaceCommandHost,
-  type AppSurfaceCommandMount,
+import type {
+  AppSurfaceCommandHost,
+  AppSurfaceCommandMount,
 } from "./command-host.js";
 import type {
   WorkbenchHostOptions,
@@ -232,7 +234,19 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
   }
   readonly #hostWindow: Window;
   readonly #options: WorkbenchHostOptions;
-  readonly #commands = createAppSurfaceCommandHost();
+  #commands: AppSurfaceCommandHost | undefined;
+  readonly #agentCommands = new Map<
+    string,
+    AppSurfaceCommandMount["agentCommands"]
+  >();
+  #agentSelection: object | undefined;
+  #agentHost: WorkbenchAgentCommands | undefined;
+  #agentHostReady: Promise<WorkbenchAgentCommands> | undefined;
+  #disposed = false;
+  readonly #appOpens = new Map<
+    string,
+    Readonly<{ host: AppOpenController; lifetime: AbortController }>
+  >();
   readonly #children = new Set<string>();
   readonly #releases: (() => void)[] = [];
   #desktopSettingsClose: (() => void) | undefined;
@@ -242,6 +256,23 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
   constructor(options: WorkbenchHostOptions) {
     this.#hostWindow = options.hostWindow;
     this.#options = options;
+  }
+
+  #prepareAgentCommands(): Promise<WorkbenchAgentCommands> {
+    return (this.#agentHostReady ??=
+      import("./workbench-agent-commands.js").then(
+        ({ WorkbenchAgentCommands }) => {
+          const host = new WorkbenchAgentCommands((id) => {
+            const commands = this.#agentCommands.get(id);
+            return commands === undefined
+              ? undefined
+              : { commands, apps: this.#appOpens.get(id)?.host };
+          }, this.#options.reportAgentSessionSelection);
+          if (this.#disposed) host.dispose();
+          else this.#agentHost = host;
+          return host;
+        },
+      ));
   }
 
   team(): ReturnType<TeamWorkbenchHostHandle["team"]> {
@@ -379,6 +410,14 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
 
   /** The shell unmounted: stop notifying its callbacks. */
   [Symbol.dispose](): void {
+    this.#disposed = true;
+    this.#commands?.dispose();
+    this.#agentHost?.dispose();
+    for (const { lifetime } of this.#appOpens.values())
+      lifetime.abort(new DOMException("Workbench closed", "AbortError"));
+    this.#appOpens.clear();
+    this.#agentSelection = undefined;
+    this.#agentCommands.clear();
     this.#finishSettings?.();
     this.#desktopSettingsClose?.();
     this.#options.services.dispose();
@@ -408,6 +447,12 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
     let commandMount: AppSurfaceCommandMount | undefined;
     const childCommands: ChildCommands = { invoke: undefined };
     const release = async () => {
+      this.#appOpens
+        .get(mountId)
+        ?.lifetime.abort(new DOMException("App window closed", "AbortError"));
+      this.#appOpens.delete(mountId);
+      this.#agentCommands.delete(mountId);
+      this.#agentHost?.remove(mountId);
       try {
         commandMount?.dispose();
         if (prepared) await prepared.dispose();
@@ -417,16 +462,36 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
     };
     try {
       signal.throwIfAborted();
+      if (events.onAppOpen !== undefined && events.onAppRole !== undefined) {
+        const { AppOpenController } = await import("@fungi.computer/agar/host");
+        signal.throwIfAborted();
+        if (this.#disposed)
+          throw new DOMException("Workbench closed", "AbortError");
+        const lifetime = new AbortController();
+        this.#appOpens.set(mountId, {
+          lifetime,
+          host: new AppOpenController(
+            { open: events.onAppOpen, role: events.onAppRole },
+            { signal: AbortSignal.any([signal, lifetime.signal]) },
+          ),
+        });
+      }
       prepared = await this.#options.prepareChild(request.launch, signal, () =>
         events.onDeliveryPending?.(),
       );
       signal.throwIfAborted();
+      const { createAppSurfaceCommandHost } = await import("./command-host.js");
+      signal.throwIfAborted();
+      if (this.#disposed)
+        throw new DOMException("Workbench closed", "AbortError");
+      const commands = (this.#commands ??= createAppSurfaceCommandHost());
       commandMount = forwardCommands(
         this.#options.log,
-        this.#commands.mount(mountId, prepared.commands),
+        commands.mount(mountId, prepared.commands),
         events,
         childCommands,
       );
+      this.#agentCommands.set(mountId, commandMount.agentCommands);
       const surface = await prepared.mount({
         container,
         hostWindow: this.#hostWindow,
@@ -476,12 +541,29 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
     }
   }
 
-  reportAgentSessionSelection(
+  async reportAgentSessionSelection(
     windowId: string,
     selection: AgentSessionSelection | null,
   ): Promise<void> {
     const parsed = Schema.decodeUnknownSync(nonBlank)(windowId);
-    this.#options.reportAgentSessionSelection(parsed, selection);
+    if (!this.#children.has(parsed)) return Promise.resolve();
+    if (this.#agentHost !== undefined) {
+      this.#agentHost.select(parsed, selection);
+      return;
+    }
+    const commands = this.#agentCommands.get(parsed);
+    const token = {};
+    this.#agentSelection = token;
+    const host = await this.#prepareAgentCommands();
+    if (
+      this.#agentSelection !== token ||
+      this.#disposed ||
+      !this.#children.has(parsed) ||
+      commands === undefined ||
+      this.#agentCommands.get(parsed) !== commands
+    )
+      return;
+    host.select(parsed, selection);
     return Promise.resolve();
   }
 }

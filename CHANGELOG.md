@@ -1,5 +1,22 @@
 # @fungi.computer/nacre
 
+## 0.19.0
+
+### Minor Changes
+
+- Changes since 0.18.12:
+
+  - fix(agar): reserve app opening origin for host execution
+  - fix(nacre): fence lazy agent selection to its original mount
+  - perf(nacre): defer app hosting and agent commands until use
+  - fix(nacre): scope agent opening to its selected app window
+  - feat(agents): open apps and files through the live browser
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/agar@0.49.0
+
 ## 0.18.12
 
 ### Patch Changes

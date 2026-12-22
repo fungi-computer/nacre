@@ -209,32 +209,7 @@ export type WorkbenchGillWatch = {
   close(): Promise<void>;
 };
 
-/** Runtime check for an App-open handoff arriving across an untrusted boundary. */
-export const appOpenRequestSchema = Schema.Union([
-  Schema.Struct({
-    /** Marks a handoff that composes text. */
-    kind: Schema.Literal("compose"),
-    /** The id of the handoff. */
-    requestId: Schema.String,
-    /** The text to compose. */
-    text: Schema.String,
-  }),
-  Schema.Struct({
-    /** Marks a handoff that navigates. */
-    kind: Schema.Literal("navigate"),
-    /** The id of the handoff. */
-    requestId: Schema.String,
-    /** The navigation parameters. */
-    params: Schema.Array(
-      Schema.Struct({
-        /** The parameter's key. */
-        key: Schema.String,
-        /** The parameter's value. */
-        value: Schema.String,
-      }),
-    ),
-  }),
-]);
+export { appOpenRequestSchema } from "@fungi.computer/agar/apps";
 
 /** One Team Computer in a host's inventory: the wire of `computers()`. */
 export const teamComputerSchema = z.strictObject({
