@@ -522,6 +522,57 @@ export const appCatalogResponseSchema = z.lazy(() =>
 /** Parsed metadata returned by the read-only APPS.catalog binding. */
 export type AppCatalog = z.output<typeof appCatalogResponseSchema>;
 
+/**
+ * The APPS.catalog every host answers with, drawn from its Team App directory:
+ * each available Release with a window, its desktop Gills and the inbox role.
+ * A shell is never listed, because the shell draws the catalog and is not an
+ * App to open, pin or hide within it.
+ */
+export function projectAppCatalog(directory: {
+  readonly apps: readonly AppDirectoryEntry[];
+  readonly roles: Readonly<AppDirectory["roles"]>;
+}): AppCatalog {
+  const roles: AppCatalog["roles"] = {};
+  if (directory.roles.inbox !== undefined) roles.inbox = directory.roles.inbox;
+  return appCatalogResponseSchema.parse({
+    apps: directory.apps
+      .filter(
+        (app) =>
+          app.availability === "available" &&
+          app.surface !== null &&
+          app.releaseId !== null &&
+          !app.roles.includes("shell"),
+      )
+      .map((app) => {
+        const entry: AppCatalog["apps"][number] = {
+          surfaceId: app.surfaceId,
+          appId: app.appId,
+          gills: app.gills.map((gill) => {
+            if (gill.view === "surface")
+              return {
+                id: gill.id,
+                title: gill.title,
+                view: gill.view,
+                desktop: { sizes: [...gill.desktop.sizes] },
+              };
+            const metadata: AppCatalog["apps"][number]["gills"][number] = {
+              view: "rows",
+              id: gill.id,
+              title: gill.title,
+            };
+            if (gill.desktop !== undefined)
+              metadata.desktop = { sizes: [...gill.desktop.sizes] };
+            if (gill.params !== undefined) metadata.params = [...gill.params];
+            return metadata;
+          }),
+        };
+        if (app.displayName !== undefined) entry.displayName = app.displayName;
+        return entry;
+      }),
+    roles,
+  });
+}
+
 /** Complete APPS.catalog reply, including broker admission failures. */
 export const appCatalogBrokerResultSchema = z.lazy(() =>
   z.union([

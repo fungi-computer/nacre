@@ -1,5 +1,17 @@
 # @fungi.computer/nacre
 
+## 0.18.12
+
+### Patch Changes
+
+- Changes since 0.18.11:
+
+  - fix(oyster): offer widgets with their choices
+  - fix(oyster): leave the shell out of the app catalog
+
+- Updated dependencies
+  - @fungi.computer/agar@0.48.1
+
 ## 0.18.11
 
 ### Patch Changes

@@ -643,6 +643,37 @@ Stable identity of one App address across directory and settings views.
 
 ---
 
+### projectAppCatalog()
+
+```ts
+function projectAppCatalog(directory): object;
+```
+
+The APPS.catalog every host answers with, drawn from its Team App directory:
+each available Release with a window, its desktop Gills and the inbox role. A
+shell is never listed, because the shell draws the catalog and is not an App to
+open, pin or hide within it.
+
+#### Parameters
+
+| Parameter         | Type                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
+| `directory`       | \{ `apps`: readonly `object`[]; `roles`: `Readonly`\<[`AppDirectory`](#appdirectory)\[`"roles"`\]\>; \} |
+| `directory.apps`  | readonly `object`[]                                                                                     |
+| `directory.roles` | `Readonly`\<[`AppDirectory`](#appdirectory)\[`"roles"`\]\>                                              |
+
+#### Returns
+
+| Name                    | Type               | Description                                              |
+| ----------------------- | ------------------ | -------------------------------------------------------- |
+| `apps`                  | `object`[]         | The Apps in the catalog.                                 |
+| `roles`                 | `object`           | The role selections the catalog reports.                 |
+| `roles.inbox?`          | `object`           | The selection for the inbox role, when there is one.     |
+| `roles.inbox.surfaceId` | `string` \| `null` | The surface selected for the role, or null when none is. |
+| `roles.inbox.chosen`    | `boolean`          | Whether an App is selected for the role.                 |
+
+---
+
 ### appCallMethodLabel()
 
 ```ts
