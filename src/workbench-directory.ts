@@ -1,9 +1,11 @@
+import { installingAppSchema } from "./installing-app.js";
 import * as z from "zod";
 import {
   appDirectoryEntrySchema,
   rejectedAppSchema,
   appRoleSelectionSchema,
   appPermissionFactsSchema,
+  shellStorageSchema,
 } from "./app-directory.js";
 import { teamComputerSchema } from "./workbench-model.js";
 
@@ -19,45 +21,11 @@ export const workbenchComputerDirectorySchema = z.object({
   nextOffset: z.number().int().nonnegative().nullable(),
 });
 
-/** Why a starter App is not usable yet: a short code plus a plain message. */
-export const installingReasonSchema = z.strictObject({
-  /** The kind of failure: a build, the network, an unsupported host, or unknown. */
-  code: z.enum({
-    /** The App's build did not finish. */
-    build_failed: "build_failed",
-    /** The network stopped the download. */
-    network: "network",
-    /** This host cannot run the App. */
-    unsupported: "unsupported",
-    /** The cause is not known. */
-    unknown: "unknown",
-  }),
-  /** One plain sentence a person can read. */
-  message: z.string().min(1).max(200),
-});
-
-/** One starter App a trial is still setting up, or could not set up. */
-export const installingAppSchema = z.strictObject({
-  /** The installation this entry describes. */
-  installationId: z.string().min(1).max(64),
-  /** The name shown for the App. */
-  displayName: z.string().min(1).max(64),
-  /** The App's id, so other screens can name it while it is not yet installed. */
-  appId: z.string().min(1).max(64).optional(),
-  /** `needs-runtime` is installed but needs a Computer runtime the trial lacks. */
-  state: z.enum({
-    /** The App is being built and installed. */
-    installing: "installing",
-    /** The App could not be installed. */
-    failed: "failed",
-    /** The App is installed but needs a Computer runtime the trial lacks. */
-    "needs-runtime": "needs-runtime",
-  }),
-  /** Why it failed or needs a runtime. */
-  reason: installingReasonSchema.optional(),
-});
-/** One entry of the trial's starter-App list. */
-export type InstallingApp = z.output<typeof installingAppSchema>;
+export {
+  installingReasonSchema,
+  installingAppSchema,
+  type InstallingApp,
+} from "./installing-app.js";
 
 /** Desktop metadata shared by hosts; hosted administration stays in Settings. */
 export const workbenchDirectorySchema = z
@@ -87,8 +55,10 @@ export const workbenchDirectorySchema = z
     roles: z.record(z.string().min(1), appRoleSelectionSchema),
     /** Directory records the host rejected. Each carries identity only, never launch authority. */
     needsUpdate: z.array(rejectedAppSchema).optional(),
-    /** Starter Apps a trial is still installing or could not install; entries clear once installed. */
+    /** Starter Apps the host is still installing or could not install; entries clear once installed. */
     installing: z.array(installingAppSchema).max(16).optional(),
+    /** What the shell App has saved; absent when the host does not say. */
+    shellStorage: shellStorageSchema.optional(),
   })
   .transform((directory) =>
     directory.computerContext === "owner-fleet"

@@ -1,3 +1,4 @@
+import { installingAppSchema } from "./installing-app.js";
 import * as Schema from "effect/Schema";
 import {
   appCapabilityIdSchema,
@@ -17,6 +18,8 @@ import {
   type AppDeclaredGill,
 } from "@fungi.computer/gills";
 import * as z from "zod";
+
+export { installingAppSchema } from "./installing-app.js";
 
 /** An App address selects a host default or a specific installation. */
 export const appAddressSchema = z.lazy(() =>
@@ -332,7 +335,7 @@ export type HeldUpdateView = z.output<typeof heldUpdateViewSchema>;
 export const appPermissionFactsSchema = z.strictObject({
   /** The Team's stored approvals, or null when the App is not installed yet. */
   authority: appAuthoritySchema.nullable(),
-  /** What the selected Release can do. */
+  /** What the selected Release can do, and which Team facts it asks to read, such as billing. */
   declaredOperations: declaredOperationsSchema,
   /** Digest of the artifact the declared operations describe. */
   artifactDigest: sha256DigestSchema,
@@ -387,6 +390,18 @@ export const rejectedAppSchema = z.strictObject({
 });
 
 /**
+ * What the Team's shell App has saved, for the person asking. A shell that has
+ * nothing saved under a key can draw its own default for it at once, without
+ * asking its backend first.
+ */
+export const shellStorageSchema = z.strictObject({
+  /** The storage keys something is saved under, for the Team or this person. */
+  savedKeys: z.array(z.string().min(1)),
+  /** Whether this person may save for the whole Team. */
+  canWriteTeam: z.boolean(),
+});
+
+/**
  * A host's Team App directory with its permission projection, parsed strictly
  * by every consumer: an unknown field is a contract change both sides make.
  */
@@ -396,6 +411,10 @@ export const appDirectoryResponseSchema = z.lazy(() =>
     actorIsTeamOwner: z.boolean(),
     /** Directory records the host rejected. Each carries identity only, never launch authority. */
     needsUpdate: z.array(rejectedAppSchema).optional(),
+    /** Configured Apps whose default permissions are still being prepared. */
+    installing: z.array(installingAppSchema).max(16).optional(),
+    /** What the shell App has saved; absent when the host does not say. */
+    shellStorage: shellStorageSchema.optional(),
     /** The Team's App rows with their permissions. */
     apps: z.array(
       appDirectoryEntrySchema.extend({
@@ -425,6 +444,61 @@ export const appDirectoryResponseSchema = z.lazy(() =>
     roles: z.record(z.string().min(1), appRoleSelectionSchema),
   }),
 );
+
+/**
+ * The same directory as an installed program reads it. The host is often newer
+ * than the program, so a field the program does not know is left out instead of
+ * refusing the whole list. Permission facts are left out too: they name
+ * capabilities a later release may add, and no installed program edits them.
+ */
+export const installedAppDirectorySchema = z.lazy(() => {
+  const [hostDefault, installation] = appAddressSchema.unwrap().options;
+  const address = z.union([hostDefault.strip(), installation.strip()]);
+  const row = appDirectoryResponseSchema.unwrap().shape.apps.element;
+  return z.object({
+    /** Whether the person asking owns the Team. */
+    actorIsTeamOwner: z.boolean(),
+    /** Directory records the host rejected. */
+    needsUpdate: z.array(rejectedAppSchema.strip()).optional(),
+    /** The Team's App rows, without permission facts. */
+    apps: z.array(
+      row
+        .extend({
+          /** The address that selects this App. */
+          address,
+          /** Progress of applying a revised authority version, or null. */
+          enforcement: appAuthorityEnforcementSchema
+            .unwrap()
+            .extend({
+              /** The App address whose authority changed. */
+              address,
+            })
+            .strip()
+            .nullable(),
+          /** The Gills the App declares. */
+          gills: z
+            .array(z.unknown())
+            .transform((values): AppDirectoryGill[] =>
+              values.map((value) =>
+                Schema.decodeUnknownSync(appDeclaredGillSchema)(value),
+              ),
+            ),
+          /** The App's surface, or null when it has none. */
+          surface: row.shape.surface.unwrap().strip().nullable(),
+          /** The Release and surface route the Team has set, or null. */
+          override: row.shape.override.unwrap().strip().nullable(),
+          /** Always null: an installed program reads no permission facts. */
+          permission: z
+            .unknown()
+            .optional()
+            .transform(() => null),
+        })
+        .strip(),
+    ),
+    /** The Team's effective App per role. */
+    roles: z.record(z.string().min(1), appRoleSelectionSchema.strip()),
+  });
+});
 
 /** The host-resolved Team App directory and its permission projections. */
 export type AppDirectory = z.output<typeof appDirectoryResponseSchema>;

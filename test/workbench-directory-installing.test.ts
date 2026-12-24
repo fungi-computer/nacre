@@ -1,3 +1,4 @@
+import { appDirectoryResponseSchema } from "../src/app-directory.js";
 import { expect, it } from "vitest";
 import { workbenchDirectorySchema } from "../src/workbench-directory.js";
 
@@ -65,4 +66,27 @@ it("bounds the list", () => {
   expect(() =>
     workbenchDirectorySchema.parse({ ...base, installing: entries }),
   ).toThrow();
+});
+
+it("hosted and workbench directories preserve the same seven preparing Apps", () => {
+  const installing = [
+    "Inkcap",
+    "Prints",
+    "Grove",
+    "Shed",
+    "Bazaar",
+    "Trellis",
+    "Bonsai",
+  ].map((displayName) => ({
+    installationId: `default:${displayName.toLowerCase()}`,
+    displayName,
+    state: "installing" as const,
+  }));
+  const hosted = appDirectoryResponseSchema.parse({
+    actorIsTeamOwner: true,
+    apps: [],
+    roles: {},
+    installing,
+  });
+  expect(workbenchDirectorySchema.parse(hosted).installing).toEqual(installing);
 });

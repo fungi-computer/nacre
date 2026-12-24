@@ -16,7 +16,7 @@
 type InstallingApp = z.output<typeof installingAppSchema>;
 ```
 
-One entry of the trial's starter-App list.
+One entry of the starter-App list.
 
 ---
 
@@ -29,30 +29,6 @@ type WorkbenchDirectory = z.output<typeof workbenchDirectorySchema>;
 One host's current desktop rows and actual role selections.
 
 ## Variables
-
-### workbenchComputerDirectorySchema
-
-```ts
-const workbenchComputerDirectorySchema: ZodObject<
-  {
-    computers: ZodArray<
-      ZodObject<
-        {
-          computerId: ZodString;
-          name: ZodString;
-        },
-        $strip
-      >
-    >;
-    nextOffset: ZodNullable<ZodNumber>;
-  },
-  $strip
->;
-```
-
-The shell picker needs identities and labels, not inventory receipts.
-
----
 
 ### installingReasonSchema
 
@@ -75,31 +51,27 @@ Why a starter App is not usable yet: a short code plus a plain message.
 
 ---
 
-### installingAppSchema
+### workbenchComputerDirectorySchema
 
 ```ts
-const installingAppSchema: ZodObject<{
-  installationId: ZodString;
-  displayName: ZodString;
-  appId: ZodOptional<ZodString>;
-  state: ZodEnum<{
-     installing: "installing";
-     failed: "failed";
-     needs-runtime: "needs-runtime";
-  }>;
-  reason: ZodOptional<ZodObject<{
-     code: ZodEnum<{
-        build_failed: "build_failed";
-        network: "network";
-        unsupported: "unsupported";
-        unknown: "unknown";
-     }>;
-     message: ZodString;
-  }, $strict>>;
-}, $strict>;
+const workbenchComputerDirectorySchema: ZodObject<
+  {
+    computers: ZodArray<
+      ZodObject<
+        {
+          computerId: ZodString;
+          name: ZodString;
+        },
+        $strip
+      >
+    >;
+    nextOffset: ZodNullable<ZodNumber>;
+  },
+  $strip
+>;
 ```
 
-One starter App a trial is still setting up, or could not set up.
+The shell picker needs identities and labels, not inventory receipts.
 
 ---
 
@@ -200,6 +172,10 @@ const workbenchDirectorySchema: ZodPipe<ZodObject<{
         message: ZodString;
      }, $strict>>;
   }, $strict>>>;
+  shellStorage: ZodOptional<ZodObject<{
+     savedKeys: ZodArray<ZodString>;
+     canWriteTeam: ZodBoolean;
+  }, $strict>>;
 }, $strip>, ZodTransform<{
   apps: object[];
   computer?: {
@@ -213,6 +189,10 @@ const workbenchDirectorySchema: ZodPipe<ZodObject<{
   }>;
   needsUpdate?: object[];
   installing?: object[];
+  shellStorage?: {
+     savedKeys: string[];
+     canWriteTeam: boolean;
+  };
 }, {
   apps: object[];
   computer?: {
@@ -226,7 +206,17 @@ const workbenchDirectorySchema: ZodPipe<ZodObject<{
   }>;
   needsUpdate?: object[];
   installing?: object[];
+  shellStorage?: {
+     savedKeys: string[];
+     canWriteTeam: boolean;
+  };
 }>>;
 ```
 
 Desktop metadata shared by hosts; hosted administration stays in Settings.
+
+## References
+
+### installingAppSchema
+
+Re-exports [installingAppSchema](app-directory.md#installingappschema)

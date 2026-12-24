@@ -12,6 +12,8 @@
     "package/dist/commands.js",
     "package/dist/index.d.ts",
     "package/dist/index.js",
+    "package/dist/installing-app.d.ts",
+    "package/dist/installing-app.js",
     "package/dist/keys.d.ts",
     "package/dist/keys.js",
     "package/dist/shell-module.d.ts",

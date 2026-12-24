@@ -1,5 +1,27 @@
 # @fungi.computer/nacre
 
+## 0.20.0
+
+### Minor Changes
+
+- Changes since 0.19.6:
+
+  - fix(truffle): read a newer Hub's App list
+  - perf(tourtois): draw a never-saved desktop without waiting for its backend
+  - feat(nacre): let an app row say that the app asks to read billing
+  - perf(hub): show new desktops before the other apps finish
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.50.0
+  - @fungi.computer/mule@0.5.0
+  - @fungi.computer/puffball@0.27.0
+  - @fungi.computer/whistle@0.7.0
+
 ## 0.19.6
 
 ### Patch Changes

@@ -338,7 +338,9 @@ const appPermissionFactsSchema: ZodObject<{
            | ...
            | ...
            | ...
+           | ...
            | ...,
+           | ...
            | ...
            | ...
            | ...
@@ -441,6 +443,24 @@ A rejected directory identity; no executable metadata or launch authority.
 
 ---
 
+### shellStorageSchema
+
+```ts
+const shellStorageSchema: ZodObject<
+  {
+    savedKeys: ZodArray<ZodString>;
+    canWriteTeam: ZodBoolean;
+  },
+  $strict
+>;
+```
+
+What the Team's shell App has saved, for the person asking. A shell that has
+nothing saved under a key can draw its own default for it at once, without
+asking its backend first.
+
+---
+
 ### appDirectoryResponseSchema
 
 ```ts
@@ -460,6 +480,24 @@ const appDirectoryResponseSchema: ZodLazy<ZodObject<{
         asset_missing: "asset_missing";
      }>>;
   }, $strict>>>;
+  installing: ZodOptional<ZodArray<ZodObject<{
+     installationId: ZodString;
+     displayName: ZodString;
+     appId: ZodOptional<ZodString>;
+     state: ZodEnum<{
+        installing: "installing";
+        failed: "failed";
+        needs-runtime: "needs-runtime";
+     }>;
+     reason: ZodOptional<ZodObject<{
+        code: ZodEnum<...>;
+        message: ZodString;
+     }, $strict>>;
+  }, $strict>>>;
+  shellStorage: ZodOptional<ZodObject<{
+     savedKeys: ZodArray<ZodString>;
+     canWriteTeam: ZodBoolean;
+  }, $strict>>;
   apps: ZodArray<ZodObject<{
      address: ZodLazy<ZodUnion<readonly [ZodObject<{
         kind: ...;
@@ -530,6 +568,94 @@ const appDirectoryResponseSchema: ZodLazy<ZodObject<{
 
 A host's Team App directory with its permission projection, parsed strictly by
 every consumer: an unknown field is a contract change both sides make.
+
+---
+
+### installedAppDirectorySchema
+
+```ts
+const installedAppDirectorySchema: ZodLazy<ZodObject<{
+  actorIsTeamOwner: ZodBoolean;
+  needsUpdate: ZodOptional<ZodArray<ZodObject<{
+     installationId: ZodNullable<ZodString>;
+     appId: ZodNullable<ZodString>;
+     displayName: ZodString;
+     icon: ZodOptional<ZodNullable<ZodString>>;
+     reinstallCommand: ZodOptional<ZodString>;
+     reinstallHint: ZodOptional<ZodString>;
+     cause: ZodOptional<ZodEnum<{
+        invalid_release: "invalid_release";
+        artifact_missing: "artifact_missing";
+        digest_mismatch: "digest_mismatch";
+        asset_missing: "asset_missing";
+     }>>;
+  }, $strip>>>;
+  apps: ZodArray<ZodObject<{
+     installationId: ZodNullable<ZodString>;
+     surfaceId: ZodString;
+     appId: ZodString;
+     displayName: ZodOptional<ZodString>;
+     icon: ZodOptional<ZodNullable<ZodString>>;
+     releaseId: ZodNullable<ZodString>;
+     authorityVersion: ZodNumber;
+     handlers: ZodArray<ZodLiteral<"file.open">>;
+     roles: ZodArray<ZodString>;
+     declaredCapabilities: ZodArray<ZodString>;
+     calls: ZodOptional<ZodPipe<ZodUnknown, ZodTransform<readonly object[], unknown>>>;
+     commands: ZodPipe<ZodArray<ZodUnknown>, ZodTransform<Readonly<{
+        id: ...;
+        title: ...;
+        category: ...;
+        description?: ...;
+        sigil?: ...;
+        projections?: ...;
+     }>[], unknown[]>>;
+     availability: ZodEnum<{
+        available: "available";
+        unavailable: "unavailable";
+     }>;
+     surfacePath: ZodString;
+     address: ZodUnion<readonly [ZodObject<{
+        kind: ZodLiteral<...>;
+        appId: ZodString;
+      }, $strip>, ZodObject<{
+        kind: ZodLiteral<...>;
+        installationId: ZodString;
+     }, $strip>]>;
+     enforcement: ZodNullable<ZodObject<{
+        requestId: ZodString;
+        authorityVersion: ZodNumber;
+        state: ZodEnum<{
+           unaffected: ...;
+           pending: ...;
+           applied: ...;
+           expired: ...;
+        }>;
+        outstanding: ZodNumber;
+        address: ZodUnion<readonly [..., ...]>;
+     }, $strip>>;
+     gills: ZodPipe<ZodArray<ZodUnknown>, ZodTransform<AppDeclaredGill[], unknown[]>>;
+     surface: ZodNullable<ZodObject<{
+        stableRoute: ZodNullable<ZodString>;
+     }, $strip>>;
+     override: ZodNullable<ZodObject<{
+        appId: ZodOptional<ZodString>;
+        releaseId: ZodString;
+        surfaceRoute: ZodNullable<ZodString>;
+     }, $strip>>;
+     permission: ZodPipe<ZodOptional<ZodUnknown>, ZodTransform<null, unknown>>;
+  }, $strip>>;
+  roles: ZodRecord<ZodString, ZodObject<{
+     surfaceId: ZodNullable<ZodString>;
+     chosen: ZodBoolean;
+  }, $strip>>;
+}, $strip>>;
+```
+
+The same directory as an installed program reads it. The host is often newer
+than the program, so a field the program does not know is left out instead of
+refusing the whole list. Permission facts are left out too: they name
+capabilities a later release may add, and no installed program edits them.
 
 ---
 
@@ -620,6 +746,34 @@ const appCatalogBrokerResultSchema: ZodLazy<ZodUnion<readonly [ZodLazy<ZodObject
 ```
 
 Complete APPS.catalog reply, including broker admission failures.
+
+---
+
+### installingAppSchema
+
+```ts
+const installingAppSchema: ZodObject<{
+  installationId: ZodString;
+  displayName: ZodString;
+  appId: ZodOptional<ZodString>;
+  state: ZodEnum<{
+     installing: "installing";
+     failed: "failed";
+     needs-runtime: "needs-runtime";
+  }>;
+  reason: ZodOptional<ZodObject<{
+     code: ZodEnum<{
+        build_failed: "build_failed";
+        network: "network";
+        unsupported: "unsupported";
+        unknown: "unknown";
+     }>;
+     message: ZodString;
+  }, $strict>>;
+}, $strict>;
+```
+
+One starter App still being set up, or whose setup failed.
 
 ## Functions
 
