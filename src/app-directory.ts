@@ -667,6 +667,8 @@ const methodLabels = new Map([
   ["files.save", "save files"],
   ["files.sync", "sync files"],
   ["files.discard", "discard edits"],
+  ["files.unsaved", "read refused saves"],
+  ["files.settleUnsaved", "decide about refused saves"],
 ]);
 
 /** Shared readable copy for a declared method; authority keeps its exact key. */
