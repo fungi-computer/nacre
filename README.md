@@ -137,5 +137,4 @@ an undeclared command. `importShellModule` rejects a module that does not export
 
 ## Contribute and license
 
-Changes land through the Botanical repository. MIT licensed; see
-[LICENSE](LICENSE).
+MIT licensed; see [LICENSE](LICENSE).

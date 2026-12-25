@@ -13,7 +13,10 @@
     "src/window-manager.ts",
     "src/app-directory.ts",
     "src/workbench-directory.ts",
-    "src/website-channels.ts"
+    "src/website-channels.ts",
+    "src/app-permissions/index.ts",
+    "src/app-permissions/view.tsx",
+    "src/app-permissions/settings-actions.ts"
   ],
   "tsconfig": "tsconfig.json",
   "out": "docs/api"

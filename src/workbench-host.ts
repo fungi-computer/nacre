@@ -286,6 +286,12 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
   directory(): ReturnType<TeamWorkbenchHostHandle["directory"]> {
     return this.#options.services.directory();
   }
+  get forkApp(): TeamWorkbenchHostHandle["forkApp"] {
+    return this.#options.services.forkApp?.bind(this.#options.services);
+  }
+  get forkableApps(): TeamWorkbenchHostHandle["forkableApps"] {
+    return this.#options.services.forkableApps?.bind(this.#options.services);
+  }
   requestGill(
     input: Parameters<TeamWorkbenchHostHandle["requestGill"]>[0],
   ): ReturnType<TeamWorkbenchHostHandle["requestGill"]> {
@@ -305,15 +311,24 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
     );
   }
 
+  get platformDestinationGroups(): TeamWorkbenchHostHandle["platformDestinationGroups"] {
+    return this.#options.platform.destinationGroups;
+  }
+
   async openPlatformDestination(id: string): Promise<void> {
     const parsed = Schema.decodeUnknownSync(nonBlank)(id);
-    const offered = await this.#options.platform.destinations();
+    const { platform } = this.#options;
+    const groups = (await platform.destinationGroups?.()) ?? [];
+    const offered = [
+      ...(await platform.destinations()),
+      ...groups.flatMap(({ destinations }) => destinations),
+    ];
     if (!offered.some((destination) => destination.id === parsed))
       throw new AppError("That destination is unavailable", {
         code: "INVALID_ARGUMENT",
         retryable: false,
       });
-    this.#options.platform.open(parsed);
+    platform.open(parsed);
   }
 
   /** Describe the actual controls without offering unsupported Settings. */

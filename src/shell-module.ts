@@ -97,8 +97,6 @@ export type RequestShellAppAccess = (
         computers: readonly ComputerAccessOperation[];
         /** Git, Workflow, event and generation rights to present, when asked for. */
         others?: AppPermissionRequest | undefined;
-        /** A host refusal is visible and cannot be converted into an Allow. */
-        refusal?: Readonly<{ code: string; message: string }>;
         /**
          * Commit through the host; true means saved. A rejection says why not:
          * an {@link AppAccessRefused} ends the request, any other permits retry.

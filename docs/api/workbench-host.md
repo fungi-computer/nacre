@@ -85,6 +85,124 @@ The host’s subscribed setup facts, shared with the shell and hosted Apps.
 TeamWorkbenchHostHandle.setup;
 ```
 
+##### forkApp
+
+###### Get Signature
+
+```ts
+get forkApp():
+  | ((input) => Promise<{
+  appId: string;
+  repository: string;
+}>)
+  | undefined;
+```
+
+Fork installed source as the signed-in member; absent when the host has no
+source service.
+
+###### Returns
+
+###### Function
+
+```ts
+(input) =>
+  Promise<{
+    appId: string;
+    repository: string;
+  }>;
+```
+
+Ask the host source owner for this member's copy.
+
+###### Parameters
+
+| Parameter             | Type                                                    |
+| --------------------- | ------------------------------------------------------- |
+| `input`               | \{ `platformAppId`: `string`; `requestId`: `string`; \} |
+| `input.platformAppId` | `string`                                                |
+| `input.requestId`     | `string`                                                |
+
+###### Returns
+
+`Promise`\<\{ `appId`: `string`; `repository`: `string`; \}\>
+
+---
+
+`undefined`
+
+###### Implementation of
+
+```ts
+TeamWorkbenchHostHandle.forkApp;
+```
+
+##### forkableApps
+
+###### Get Signature
+
+```ts
+get forkableApps(): (() => Promise<readonly string[]>) | undefined;
+```
+
+Installed Apps whose maker shares the source with this member; comes with
+`forkApp`.
+
+###### Returns
+
+###### Function
+
+```ts
+() => Promise<readonly string[]>;
+```
+
+Installed Apps whose maker shares the source with this member; offer Fork only
+for these.
+
+###### Returns
+
+`Promise`\<readonly `string`[]\>
+
+---
+
+`undefined`
+
+###### Implementation of
+
+```ts
+TeamWorkbenchHostHandle.forkableApps;
+```
+
+##### platformDestinationGroups
+
+###### Get Signature
+
+```ts
+get platformDestinationGroups():
+  | (() => Promise<readonly Readonly<{
+  label: string;
+  destinations: readonly Readonly<{
+     id: string;
+     label: string;
+  }>[];
+}>[]>)
+  | undefined;
+```
+
+Further destinations, each under its heading; absent when the host has none.
+
+###### Returns
+
+\| (() => `Promise`\<readonly `Readonly`\<\{ `label`: `string`; `destinations`:
+readonly `Readonly`\<\{ `id`: `string`; `label`: `string`; \}\>[]; \}\>[]\>) \|
+`undefined`
+
+###### Implementation of
+
+```ts
+TeamWorkbenchHostHandle.platformDestinationGroups;
+```
+
 #### Methods
 
 ##### team()

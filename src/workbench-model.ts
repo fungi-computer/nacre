@@ -128,6 +128,14 @@ export type WorkbenchPlatformDestination = Readonly<{
   label: string;
 }>;
 
+/** Platform destinations the host offers under one heading of its own. */
+export type WorkbenchPlatformDestinationGroup = Readonly<{
+  /** The heading shown above the group. */
+  label: string;
+  /** The destinations under it, opened like any other by their id. */
+  destinations: readonly WorkbenchPlatformDestination[];
+}>;
+
 /** A declared Gill request addressed to one host-selected App surface. */
 export const workbenchGillRequestSchema = Schema.Struct({
   /** The App surface the Gill request is addressed to. */
@@ -177,6 +185,12 @@ export const desktopGillAdditionSchema = desktopGillSelectionSchema.extend({
 export type DesktopGillAddition = z.output<typeof desktopGillAdditionSchema>;
 /** A dashboard supplies its own arranger, not an endpoint for ordinary Apps. */
 export type WorkbenchDesktopSettings = {
+  /**
+   * Open the Team's Settings App at this page. `false` when the Team has none
+   * that can open; the host then says so.
+   */
+  openSettingsApp?:
+    ((location: WhistleJsonValue) => Promise<boolean>) | undefined;
   /** Read the sizes currently assigned to this Gill in the dashboard layout. */
   readGill: (
     input: DesktopGillSelection,
@@ -188,6 +202,10 @@ export type WorkbenchDesktopSettings = {
 };
 /** Shape of the arranger callbacks the shell supplies to its host. */
 export const desktopSettingsHandlerSchema = rpcHandleSchema({
+  /** Open the Team's Settings App at a page. */
+  openSettingsApp: rpcMethod(rpcDataSchema(z.boolean()))
+    .input([z.custom<WhistleJsonValue>()])
+    .optional(),
   /** Read the sizes assigned to a Gill. */
   readGill: rpcMethod(rpcDataSchema(desktopGillSizesSchema)).input([
     desktopGillSelectionSchema,
@@ -230,6 +248,13 @@ export const teamComputerSchema = z.strictObject({
   createdAt: z.number().int().nonnegative(),
   /** When the Computer last changed. */
   updatedAt: z.number().int().nonnegative(),
+  /** Present while the Computer is being deleted; its name is not free yet. */
+  deleting: z
+    .strictObject({
+      /** Why it has not finished, once it is stuck. */
+      problem: z.string().max(300).optional(),
+    })
+    .optional(),
 });
 /** A decoded Team Computer inventory record. */
 export type TeamComputer = z.output<typeof teamComputerSchema>;
@@ -239,4 +264,22 @@ export const teamComputerDirectorySchema = z.strictObject({
   computers: z.array(teamComputerSchema),
   /** The offset of the next page, or null when this was the last. */
   nextOffset: z.number().int().nonnegative().nullable(),
+});
+/**
+ * The same page where the answer must be plain JSON: an absent field is left
+ * out of its type, never written as undefined.
+ */
+export const teamComputerListingSchema = teamComputerDirectorySchema.extend({
+  /** The Computers in this page. */
+  computers: z.array(
+    teamComputerSchema.extend({
+      /** Present while the Computer is being deleted; its name is not free yet. */
+      deleting: z.exactOptional(
+        z.strictObject({
+          /** Why it has not finished, once it is stuck. */
+          problem: z.exactOptional(z.string().max(300)),
+        }),
+      ),
+    }),
+  ),
 });

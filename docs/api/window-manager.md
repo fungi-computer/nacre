@@ -8,6 +8,50 @@
 
 # window-manager
 
+## Classes
+
+### WindowNotOpenedError
+
+A window did not finish opening in its limit; it now shows that failure.
+
+#### Extends
+
+- `Error`
+
+#### Constructors
+
+##### Constructor
+
+```ts
+new WindowNotOpenedError(): WindowNotOpenedError;
+```
+
+###### Returns
+
+[`WindowNotOpenedError`](#windownotopenederror)
+
+###### Overrides
+
+```ts
+Error.constructor;
+```
+
+#### Properties
+
+##### name
+
+```ts
+readonly name: "WindowNotOpenedError" = "WindowNotOpenedError";
+```
+
+Names the failure in logs.
+
+###### Overrides
+
+```ts
+Error.name;
+```
+
 ## Type Aliases
 
 ### WindowLaunch
@@ -171,7 +215,7 @@ Create a host-owned mount in a container, observing cancellation and navigation.
 
 ```ts
 type WindowManager<Launch, Container> = Readonly<{
-  open: (launch) => Promise<void>;
+  open: (launch, wait?) => Promise<void>;
   attach: (windowId) => void;
   minimize: (windowId) => Promise<void>;
   restore: (windowId) => Promise<void>;
@@ -235,6 +279,18 @@ const APP_SURFACE_DOCUMENT_TIMEOUT_MS: 30000 = 30_000;
 ```
 
 Existing cold-document bound, also used as one total preparation budget.
+
+---
+
+### APP\_WINDOW\_OPENING\_LIMIT\_MS
+
+```ts
+const APP_WINDOW_OPENING_LIMIT_MS: number;
+```
+
+How long an attached window may take to open. Its host bounds preparation, the
+document and the handshake at no more than one document budget each; this ends
+the window that a host leaves unanswered.
 
 ## Functions
 

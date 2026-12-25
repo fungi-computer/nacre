@@ -30,6 +30,37 @@ The host's question when it cannot tell whose press asked for a save.
 
 ---
 
+### DesktopSettingsFrame
+
+```ts
+type DesktopSettingsFrame = Readonly<{
+  contentWindow: unknown;
+}>;
+```
+
+An App's frame element; only ever compared with what has focus.
+
+---
+
+### DesktopPressWindow
+
+```ts
+type DesktopPressWindow = Readonly<{
+  navigator: Readonly<{
+    userActivation?: Readonly<{
+      isActive: boolean;
+    }>;
+  }>;
+  document: Readonly<{
+    activeElement: unknown;
+  }>;
+}>;
+```
+
+What a host page knows about the current press; older browsers say nothing.
+
+---
+
 ### TeamWorkbenchChildEvents
 
 ```ts
@@ -65,6 +96,37 @@ readonly setup: WorkbenchSetupPort | undefined;
 
 Host-owned setup facts: the Team’s conversational completion and, when the final
 step was refused, why.
+
+##### platformDestinationGroups?
+
+```ts
+optional platformDestinationGroups?: () => Promise<readonly WorkbenchPlatformDestinationGroup[]>;
+```
+
+Further destinations, each under its heading; absent when the host has none.
+
+###### Returns
+
+`Promise`\<readonly
+[`WorkbenchPlatformDestinationGroup`](#workbenchplatformdestinationgroup)[]\>
+
+##### forkApp?
+
+```ts
+optional forkApp?: AppForkPort["fork"];
+```
+
+Fork installed source as the signed-in member; absent when the host has no
+source service.
+
+##### forkableApps?
+
+```ts
+optional forkableApps?: AppForkPort["forkable"];
+```
+
+Installed Apps whose maker shares the source with this member; comes with
+`forkApp`.
 
 ##### retryInstall?
 
@@ -567,6 +629,8 @@ type WorkbenchHostServices = Pick<
   | "team"
   | "computers"
   | "directory"
+  | "forkApp"
+  | "forkableApps"
   | "requestGill"
   | "watchGillChanges"
   | "memberAvatar"
@@ -653,6 +717,9 @@ type WorkbenchHostOptions = Readonly<{
         id: string;
         label: string;
       }>[]
+    >;
+    destinationGroups?: () => Promise<
+      readonly WorkbenchPlatformDestinationGroup[]
     >;
     open: void;
     takeAppOpenRequest: TeamWorkbenchHostHandle["takeAppOpenRequest"];
@@ -889,6 +956,19 @@ presents them and asks the host to follow one.
 
 ---
 
+### WorkbenchPlatformDestinationGroup
+
+```ts
+type WorkbenchPlatformDestinationGroup = Readonly<{
+  label: string;
+  destinations: readonly WorkbenchPlatformDestination[];
+}>;
+```
+
+Platform destinations the host offers under one heading of its own.
+
+---
+
 ### WorkbenchGillRequest
 
 ```ts
@@ -928,6 +1008,25 @@ type WorkbenchDesktopSettings = object;
 A dashboard supplies its own arranger, not an endpoint for ordinary Apps.
 
 #### Properties
+
+##### openSettingsApp?
+
+```ts
+optional openSettingsApp?: (location) => Promise<boolean>;
+```
+
+Open the Team's Settings App at this page. `false` when the Team has none that
+can open; the host then says so.
+
+###### Parameters
+
+| Parameter  | Type               |
+| ---------- | ------------------ |
+| `location` | `WhistleJsonValue` |
+
+###### Returns
+
+`Promise`\<`boolean`\>
 
 ##### readGill
 
@@ -1171,6 +1270,14 @@ const teamComputerSchema: ZodObject<
     }>;
     createdAt: ZodNumber;
     updatedAt: ZodNumber;
+    deleting: ZodOptional<
+      ZodObject<
+        {
+          problem: ZodOptional<ZodString>;
+        },
+        $strict
+      >
+    >;
   },
   $strict
 >;
@@ -1197,6 +1304,14 @@ const teamComputerDirectorySchema: ZodObject<
           }>;
           createdAt: ZodNumber;
           updatedAt: ZodNumber;
+          deleting: ZodOptional<
+            ZodObject<
+              {
+                problem: ZodOptional<ZodString>;
+              },
+              $strict
+            >
+          >;
         },
         $strict
       >
@@ -1208,6 +1323,46 @@ const teamComputerDirectorySchema: ZodObject<
 ```
 
 One page of a host's Team Computer inventory.
+
+---
+
+### teamComputerListingSchema
+
+```ts
+const teamComputerListingSchema: ZodObject<
+  {
+    nextOffset: ZodNullable<ZodNumber>;
+    computers: ZodArray<
+      ZodObject<
+        {
+          computerId: ZodString;
+          name: ZodString;
+          size: ZodEnum<{
+            small: "small";
+            default: "default";
+            large: "large";
+          }>;
+          createdAt: ZodNumber;
+          updatedAt: ZodNumber;
+          deleting: ZodExactOptional<
+            ZodObject<
+              {
+                problem: ZodExactOptional<ZodString>;
+              },
+              $strict
+            >
+          >;
+        },
+        $strict
+      >
+    >;
+  },
+  $strict
+>;
+```
+
+The same page where the answer must be plain JSON: an absent field is left out
+of its type, never written as undefined.
 
 ## Functions
 
@@ -1236,6 +1391,29 @@ been the host's or another App's is settled by asking the person.
 #### Returns
 
 (`file`, `request?`) => `Promise`\<`AppBrowserActionOutcome`\>
+
+---
+
+### createDesktopSettingsGate()
+
+```ts
+function createDesktopSettingsGate(frame, hostWindow): () => void;
+```
+
+Admits one App's request to open desktop settings: only from a press in its own
+focused frame, and not again for five seconds. Browser activation has no consume
+API, so without the gap one press could open consent UI repeatedly.
+
+#### Parameters
+
+| Parameter    | Type                                            |
+| ------------ | ----------------------------------------------- |
+| `frame`      | [`DesktopSettingsFrame`](#desktopsettingsframe) |
+| `hostWindow` | [`DesktopPressWindow`](#desktoppresswindow)     |
+
+#### Returns
+
+() => `void`
 
 ## References
 
@@ -1496,6 +1674,19 @@ Re-exports
 
 Re-exports
 [prepareWithDeliveryRetry](window-manager.md#preparewithdeliveryretry)
+
+---
+
+### APP\_WINDOW\_OPENING\_LIMIT\_MS
+
+Re-exports
+[APP_WINDOW_OPENING_LIMIT_MS](window-manager.md#app_window_opening_limit_ms)
+
+---
+
+### WindowNotOpenedError
+
+Re-exports [WindowNotOpenedError](window-manager.md#windownotopenederror)
 
 ---
 

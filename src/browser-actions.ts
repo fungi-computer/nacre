@@ -1,4 +1,4 @@
-import { APP_BROWSER_SAVE_MAX_BYTES } from "@fungi.computer/agar";
+import { APP_BROWSER_SAVE_MAX_BYTES, AppError } from "@fungi.computer/agar";
 import type {
   AppBrowserActionOutcome,
   AppBrowserActionRefusal,
@@ -47,13 +47,35 @@ function pressedInSender(event: MessageEvent<unknown>): boolean | undefined {
   return Option.getOrUndefined(decodeEvidence(event))?.userActivation.isActive;
 }
 
+/** An App's frame element; only ever compared with what has focus. */
+export type DesktopSettingsFrame = Readonly<{
+  /** The frame's window; unused beyond naming what an App frame is. */
+  contentWindow: unknown;
+}>;
+
+/** What a host page knows about the current press; older browsers say nothing. */
+export type DesktopPressWindow = Readonly<{
+  /** The page's navigator. */
+  navigator: Readonly<{
+    /** Whether a press is still active; absent in older browsers. */
+    userActivation?: Readonly<{
+      /** True while the press may still authorize a browser action. */
+      isActive: boolean;
+    }>;
+  }>;
+  /** The page's document. */
+  document: Readonly<{
+    /** The element that has focus. */
+    activeElement: unknown;
+  }>;
+}>;
+
 /**
  * Whether the page has a press that may still authorize a browser action. A
  * browser without the API (Safari before 16.4, jsdom) has none to offer.
  */
-function pageActive(hostWindow: Window): boolean {
-  const { navigator } = hostWindow;
-  return "userActivation" in navigator && navigator.userActivation.isActive;
+function pageActive(hostWindow: DesktopPressWindow): boolean {
+  return hostWindow.navigator.userActivation?.isActive === true;
 }
 
 /** Match each save with the one activation message its own frame sent for it. */
@@ -254,5 +276,29 @@ export function createBrowserActionHandler(options: {
     } finally {
       pending = false;
     }
+  };
+}
+
+/**
+ * Admits one App's request to open desktop settings: only from a press in its
+ * own focused frame, and not again for five seconds. Browser activation has no
+ * consume API, so without the gap one press could open consent UI repeatedly.
+ */
+export function createDesktopSettingsGate(
+  frame: DesktopSettingsFrame,
+  hostWindow: DesktopPressWindow,
+): () => void {
+  let allowedAt = 0;
+  return () => {
+    if (
+      Date.now() < allowedAt ||
+      !pageActive(hostWindow) ||
+      hostWindow.document.activeElement !== frame
+    )
+      throw new AppError(
+        "Opening desktop settings needs a user gesture in this App",
+        { code: "CAPABILITY_DENIED", retryable: false },
+      );
+    allowedAt = Date.now() + 5_000;
   };
 }

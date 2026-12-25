@@ -1,3 +1,4 @@
+import type { AppForkPort } from "@fungi.computer/agar/apps/fork";
 import type { WorkbenchSetupPort } from "./workbench-host-types.js";
 import type { AgentSessionSelection } from "@fungi.computer/agar";
 import type { GillReply } from "@fungi.computer/gills";
@@ -10,6 +11,7 @@ import type {
   WorkbenchGillRequest,
   WorkbenchGillWatch,
   WorkbenchPlatformDestination,
+  WorkbenchPlatformDestinationGroup,
   WorkbenchDesktopSettings,
   WorkbenchDesktopRegistration,
 } from "./workbench-model.js";
@@ -67,8 +69,15 @@ export type TeamWorkbenchHostHandle = {
   ): Promise<void>;
   /** The platform destinations the host currently offers. */
   platformDestinations(): Promise<readonly WorkbenchPlatformDestination[]>;
+  /** Further destinations, each under its heading; absent when the host has none. */
+  platformDestinationGroups?:
+    (() => Promise<readonly WorkbenchPlatformDestinationGroup[]>) | undefined;
   /** Offered Settings categories, or null for unrestricted host controls. */
   settingsSections(): Promise<readonly string[] | null>;
+  /** Fork installed source as the signed-in member; absent when the host has no source service. */
+  forkApp?: AppForkPort["fork"] | undefined;
+  /** Installed Apps whose maker shares the source with this member; comes with `forkApp`. */
+  forkableApps?: AppForkPort["forkable"] | undefined;
   /** Retry a failed starter installation, when this host offers trial installs. */
   retryInstall?: ((installationId: string) => Promise<void>) | undefined;
   /** Ask the host to navigate to one offered platform destination. */

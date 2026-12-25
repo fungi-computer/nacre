@@ -85,6 +85,22 @@ export async function prepareWithDeliveryRetry<A>(
   }
 }
 
+/**
+ * How long an attached window may take to open. Its host bounds preparation,
+ * the document and the handshake at no more than one document budget each;
+ * this ends the window that a host leaves unanswered.
+ */
+export const APP_WINDOW_OPENING_LIMIT_MS = 3 * APP_SURFACE_DOCUMENT_TIMEOUT_MS;
+
+/** A window did not finish opening in its limit; it now shows that failure. */
+export class WindowNotOpenedError extends Error {
+  /** Names the failure in logs. */
+  override readonly name = "WindowNotOpenedError";
+  constructor() {
+    super("The App did not finish opening");
+  }
+}
+
 /** Mount failures may outlive their window; keep their cause safe and observable. */
 function defaultFailure(
   windowId: string,
@@ -240,8 +256,17 @@ export type WindowMount<Launch extends WindowLaunch, Container> = (
 
 /** Own window lifetimes, visibility and serialized host mutations. */
 export type WindowManager<Launch extends WindowLaunch, Container> = Readonly<{
-  /** Open a window or restore the existing window with the same identity. */
-  open: (launch: Launch) => Promise<void>;
+  /**
+   * Open a window or restore the existing window with the same identity. A
+   * window the renderer does not show waits to be attached, however long that
+   * takes. A caller that must answer someone shows the window and passes
+   * `attachWithinMs`: a window still not attached after that shows its failure,
+   * and the caller's wait ends with {@link WindowNotOpenedError}.
+   */
+  open: (
+    launch: Launch,
+    wait?: Readonly<{ attachWithinMs: number }>,
+  ) => Promise<void>;
   /** Notify the manager that a waiting container is attached. */
   attach: (windowId: string) => void;
   /** Hide one window without disposing its mount. */
@@ -574,6 +599,13 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
     }
   };
 
+  /** Show the failure the caller has just recorded on a window that never opened. */
+  const showFailedOpening = (record: WindowRecord<Launch, Container>) => {
+    record.status = record.visibility === "hidden" ? "minimized" : "error";
+    record.failedWhile = "opening";
+    notify();
+  };
+
   const mount = async (record: WindowRecord<Launch, Container>) => {
     performance.mark("fungi.app-open.window-mount-start");
     if (options.waitForAttachment && !options.isAttached?.(record.container)) {
@@ -585,50 +617,86 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
       performance.mark("fungi.app-open.window-attached");
     }
     let host: WindowHost<Launch>;
+    let opening: Promise<WindowHost<Launch>> | undefined;
+    let limit: ReturnType<typeof setTimeout> | undefined;
     try {
       performance.mark("fungi.app-open.window-host-mount-start");
-      host = await options.mount(
-        record.container,
-        record.launch,
-        record.controller.signal,
-        {
-          onDeliveryPending: () => {
-            if (!isActive(record) || record.deliveryPending) return;
-            record.deliveryPending = true;
-            record.status =
-              record.visibility === "hidden" ? "minimized" : "getting-ready";
-            notify();
-          },
-          onComputerChoice: () =>
-            Promise.resolve().then(() => {
+      opening = Promise.resolve(
+        options.mount(
+          record.container,
+          record.launch,
+          record.controller.signal,
+          {
+            onDeliveryPending: () => {
+              if (!isActive(record) || record.deliveryPending) return;
+              record.deliveryPending = true;
+              record.status =
+                record.visibility === "hidden" ? "minimized" : "getting-ready";
+              notify();
+            },
+            onComputerChoice: () =>
+              Promise.resolve().then(() => {
+                if (
+                  !isActive(record) ||
+                  record.status !== "ready" ||
+                  record.computerChoice === undefined
+                )
+                  throw new AppError(
+                    "Computer choice is unavailable for this window",
+                    { code: "CAPABILITY_DENIED", retryable: false },
+                  );
+                record.computerChoice();
+              }),
+            onNavigationState: (state) => {
+              // A retired generation never speaks for the window again.
+              if (!isActive(record) || sameNavigation(record.navigation, state))
+                return;
+              record.navigation = state;
+              notify();
+            },
+            onStatusItems: (items) => {
               if (
                 !isActive(record) ||
-                record.status !== "ready" ||
-                record.computerChoice === undefined
+                sameStatusItems(record.statusItems, items)
               )
-                throw new AppError(
-                  "Computer choice is unavailable for this window",
-                  { code: "CAPABILITY_DENIED", retryable: false },
-                );
-              record.computerChoice();
-            }),
-          onNavigationState: (state) => {
-            // A retired generation never speaks for the window again.
-            if (!isActive(record) || sameNavigation(record.navigation, state))
-              return;
-            record.navigation = state;
-            notify();
+                return;
+              record.statusItems = items;
+              notify();
+            },
           },
-          onStatusItems: (items) => {
-            if (!isActive(record) || sameStatusItems(record.statusItems, items))
-              return;
-            record.statusItems = items;
-            notify();
-          },
-        },
+        ),
       );
+      host = await Promise.race([
+        opening,
+        new Promise<never>((_resolve, reject) => {
+          limit = setTimeout(() => {
+            reject(new WindowNotOpenedError());
+          }, APP_WINDOW_OPENING_LIMIT_MS);
+        }),
+      ]);
       performance.mark("fungi.app-open.window-host-mount-ready");
     } catch (error) {
+      // Cancel a host that never answered, and dispose one that answers late.
+      if (error instanceof WindowNotOpenedError) {
+        void opening?.then(
+          (late) =>
+            disposeLateHost(record, late).catch((cause: unknown) => {
+              reportFailure(
+                record.launch.windowId,
+                record.generation,
+                "mount",
+                cause,
+              );
+            }),
+          () => undefined,
+        );
+        if (isActive(record)) {
+          record.error = error;
+          showFailedOpening(record);
+          record.controller.abort();
+        }
+        return;
+      }
       if (!isActive(record)) {
         if (error !== record.controller.signal.reason)
           reportFailure(
@@ -639,11 +707,11 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
           );
         return;
       }
-      record.status = record.visibility === "hidden" ? "minimized" : "error";
       record.error = error;
-      record.failedWhile = "opening";
-      notify();
+      showFailedOpening(record);
       return;
+    } finally {
+      clearTimeout(limit);
     }
 
     if (!isActive(record)) {
@@ -710,7 +778,34 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
     computerChoice: undefined,
   });
 
-  const open = (launch: Launch) => {
+  /** Settles once the window is no longer waiting for its container. */
+  const attachedWithin = (windowId: string, limitMs: number) => {
+    const record = records.get(windowId);
+    if (!record || record.attachmentWaiters.size === 0)
+      return Promise.resolve();
+    return new Promise<void>((resolve, reject) => {
+      const settle = () => {
+        clearTimeout(limit);
+        resolve();
+      };
+      const limit = setTimeout(() => {
+        record.attachmentWaiters.delete(settle);
+        const error = new WindowNotOpenedError();
+        // Shown and still not attached: the window says so and offers Reopen.
+        record.error = error;
+        showFailedOpening(record);
+        for (const resolve of record.attachmentWaiters) resolve(false);
+        record.attachmentWaiters.clear();
+        reject(error);
+      }, limitMs);
+      record.attachmentWaiters.add(settle);
+    });
+  };
+
+  const open = (
+    launch: Launch,
+    wait?: Readonly<{ attachWithinMs: number }>,
+  ) => {
     const existingAtCall = records.get(launch.windowId);
     const created =
       !managerDisposed && !existingAtCall ? createRecord(launch, 1) : undefined;
@@ -762,6 +857,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
       mounted = startMount(record);
     });
     return operation.then(async () => {
+      if (wait) await attachedWithin(launch.windowId, wait.attachWithinMs);
       if (mounted) await mounted;
     });
   };

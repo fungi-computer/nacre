@@ -20,6 +20,7 @@ import type {
   WorkbenchChildLaunch,
   WorkbenchDesktopSettings,
   WorkbenchPlatformDestination,
+  WorkbenchPlatformDestinationGroup,
 } from "./workbench-model.js";
 
 /** A launch checked against the embedding host's own installation authority. */
@@ -102,6 +103,8 @@ export type WorkbenchHostServices = Pick<
   | "team"
   | "computers"
   | "directory"
+  | "forkApp"
+  | "forkableApps"
   | "requestGill"
   | "watchGillChanges"
   | "memberAvatar"
@@ -190,6 +193,9 @@ export type WorkbenchHostOptions = Readonly<{
     controls: WorkbenchHostControls;
     /** List only destinations the host currently implements. */
     destinations(): Promise<readonly WorkbenchPlatformDestination[]>;
+    /** Further destinations under headings, when the host has any. */
+    destinationGroups?:
+      (() => Promise<readonly WorkbenchPlatformDestinationGroup[]>) | undefined;
     /** Follow a destination that the shared host verified was offered. */
     open(id: string): void;
     /** Take the pending App-open handoff, if there is one. */

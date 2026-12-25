@@ -100,6 +100,13 @@ Re-exports [WorkbenchPlatformDestination](index.md#workbenchplatformdestination)
 
 ---
 
+### WorkbenchPlatformDestinationGroup
+
+Re-exports
+[WorkbenchPlatformDestinationGroup](index.md#workbenchplatformdestinationgroup)
+
+---
+
 ### workbenchGillRequestSchema
 
 Re-exports [workbenchGillRequestSchema](index.md#workbenchgillrequestschema)
@@ -187,6 +194,12 @@ Re-exports [TeamComputer](index.md#teamcomputer)
 ### teamComputerDirectorySchema
 
 Re-exports [teamComputerDirectorySchema](index.md#teamcomputerdirectoryschema)
+
+---
+
+### teamComputerListingSchema
+
+Re-exports [teamComputerListingSchema](index.md#teamcomputerlistingschema)
 
 ---
 

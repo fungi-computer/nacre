@@ -22,5 +22,8 @@ export {
 } from "./app-directory.js";
 export {
   createBrowserActionHandler,
+  createDesktopSettingsGate,
+  type DesktopPressWindow,
+  type DesktopSettingsFrame,
   type AskToSave,
 } from "./browser-actions.js";

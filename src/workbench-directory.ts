@@ -2,6 +2,7 @@ import { installingAppSchema } from "./installing-app.js";
 import * as z from "zod";
 import {
   appDirectoryEntrySchema,
+  appOverrideSchema,
   rejectedAppSchema,
   appRoleSelectionSchema,
   appPermissionFactsSchema,
@@ -43,6 +44,8 @@ export const workbenchDirectorySchema = z
            * none.
            */
           permission: appPermissionFactsSchema.nullable().optional(),
+          /** The version the Team chose; absent where a host has no such choice. */
+          override: appOverrideSchema.nullable().optional(),
         })
         .strip(),
     ),

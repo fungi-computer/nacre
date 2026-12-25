@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppError, type AppNavigationState } from "@fungi.computer/agar";
 import {
   createWindowManager,
+  APP_WINDOW_OPENING_LIMIT_MS,
+  WindowNotOpenedError,
   prepareWithDeliveryRetry,
   APP_SURFACE_DOCUMENT_TIMEOUT_MS,
   type WindowHost,
@@ -317,6 +319,79 @@ describe("renderer-neutral window ownership", () => {
     expect(mounted).toBe(1);
     await manager.dispose();
   });
+});
+
+it("fails a window that was waited for and never attached, and replaces it", async () => {
+  vi.useFakeTimers();
+  let mounted = 0;
+  const manager = createWindowManager<Launch, Container>({
+    createContainer: ({ windowId }) => ({ paneId: windowId }),
+    waitForAttachment: true,
+    isAttached: () => false,
+    mount: () => {
+      mounted += 1;
+      return host(() => undefined);
+    },
+  });
+  try {
+    const refused = expect(
+      manager.open(launch("behind"), { attachWithinMs: 100 }),
+    ).rejects.toBeInstanceOf(WindowNotOpenedError);
+    await vi.advanceTimersByTimeAsync(100);
+    await refused;
+    // It says so itself rather than stay opening, and no late attach starts it.
+    expect(manager.read().windows).toMatchObject([
+      { status: "error", failedWhile: "opening" },
+    ]);
+    manager.attach("behind");
+    expect(mounted).toBe(0);
+    const reopened = manager.replace("behind", launch("behind"));
+    await vi.advanceTimersByTimeAsync(0);
+    manager.attach("behind");
+    await reopened;
+    expect(mounted).toBe(1);
+  } finally {
+    await manager.dispose();
+    vi.useRealTimers();
+  }
+});
+
+it("fails an attached window its host never answers, and disposes a late host", async () => {
+  vi.useFakeTimers();
+  let answer: (value: ReturnType<typeof host>) => void = () => undefined;
+  let disposed = 0;
+  let signal: AbortSignal | undefined;
+  const manager = createWindowManager<Launch, Container>({
+    createContainer: ({ windowId }) => ({ paneId: windowId }),
+    mount: (_container, _launch, given) => {
+      signal = given;
+      return new Promise((resolve) => {
+        answer = resolve;
+      });
+    },
+  });
+  try {
+    const opening = manager.open(launch("silent"));
+    await vi.advanceTimersByTimeAsync(APP_WINDOW_OPENING_LIMIT_MS);
+    await opening;
+    expect(manager.read().windows).toMatchObject([
+      { status: "error", failedWhile: "opening" },
+    ]);
+    expect(manager.read().windows[0]?.error).toBeInstanceOf(
+      WindowNotOpenedError,
+    );
+    expect(signal?.aborted).toBe(true);
+    answer(
+      host(() => {
+        disposed += 1;
+      }),
+    );
+    await vi.advanceTimersByTimeAsync(0);
+    expect(disposed).toBe(1);
+  } finally {
+    await manager.dispose();
+    vi.useRealTimers();
+  }
 });
 
 it("reports a failed mutation with its phase and the original generation", async () => {

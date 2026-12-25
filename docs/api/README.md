@@ -8,16 +8,19 @@
 
 ## Modules
 
-| Module                                        | Description |
-| --------------------------------------------- | ----------- |
-| [app-directory](app-directory.md)             | -           |
-| [command-host](command-host.md)               | -           |
-| [commands](commands.md)                       | -           |
-| [index](index.md)                             | -           |
-| [keys](keys.md)                               | -           |
-| [shell-module](shell-module.md)               | -           |
-| [website-channels](website-channels.md)       | -           |
-| [window-manager](window-manager.md)           | -           |
-| [workbench-directory](workbench-directory.md) | -           |
-| [workbench-host](workbench-host.md)           | -           |
-| [workbench](workbench.md)                     | -           |
+| Module                                                                  | Description |
+| ----------------------------------------------------------------------- | ----------- |
+| [app-directory](app-directory.md)                                       | -           |
+| [app-permissions](app-permissions.md)                                   | -           |
+| [app-permissions/settings-actions](app-permissions/settings-actions.md) | -           |
+| [app-permissions/view](app-permissions/view.md)                         | -           |
+| [command-host](command-host.md)                                         | -           |
+| [commands](commands.md)                                                 | -           |
+| [index](index.md)                                                       | -           |
+| [keys](keys.md)                                                         | -           |
+| [shell-module](shell-module.md)                                         | -           |
+| [website-channels](website-channels.md)                                 | -           |
+| [window-manager](window-manager.md)                                     | -           |
+| [workbench-directory](workbench-directory.md)                           | -           |
+| [workbench-host](workbench-host.md)                                     | -           |
+| [workbench](workbench.md)                                               | -           |

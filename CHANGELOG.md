@@ -1,5 +1,82 @@
 # @fungi.computer/nacre
 
+## 0.21.0
+
+### Minor Changes
+
+- Changes since 0.20.1:
+
+  - fix(nacre): put a declined update's button under its list
+  - fix(oyster): tell the truth above an App update the owner has answered
+  - fix(oyster): say in plain words what an App update adds
+  - fix: keep the desktop open and the fork steps honest
+  - fix(tourtois): name each file hand-off's real cause and replay it
+  - fix(tourtois): give each refused window request its own cause
+  - feat(desktop): list the developer pages in the team menu
+  - fix(hub): finish every Computer delete and say why one is stuck
+  - fix(tourtois): say why the editor's window did not open
+  - fix: lead from a forked App to its next step
+  - fix(tourtois): end a file hand-off the editor's window never takes
+  - feat(settings): show a computer being deleted and why it is stuck
+  - fix: type and doc the shared owners the two hosts now call
+  - feat(hub): finish a computer delete that failed or was cut off
+  - feat(oyster): set starter app permissions at setup
+  - fix: keep app management bodies at 256 KiB and answer review findings
+  - fix(apps): no permission ask ends in silence or a dead approve
+  - fix: give oyster and the hub one owner where they behaved differently
+  - feat(nacre): give the team's pages two rights an app must ask for
+  - fix(nacre): say the approvals permission can change an Agent's access
+  - feat(hub): say that an App's public address closes when it is removed
+  - fix(hub): settle the Manage Computers checks and regenerate the docs
+  - feat(apps): fork an app from the desktop and the bazaar
+  - fix(nacre): drop internal contribution text from the README
+  - fix(marketplace): end and continue a removed App's payment without charging
+    twice or for nothing
+  - fix(hub): say that a returning App's payment goes on and which version comes
+    back
+  - feat(oyster): remove an App in Settings and add it back
+  - fix(hub): ask about full access in words that match the change
+  - fix(nacre): keep an archived Agent's access through a permission change
+  - fix(nacre): keep an archived Agent's access through a permission change
+  - fix(nacre): let a permission change drop what was deleted
+  - fix(nacre): let a permission change drop what was deleted
+  - feat(nacre): name what a permission change reaches from the host's own list
+  - fix(settings): show image setup only until it is done
+  - fix(settings): put image models with the model keys, and ask each window for
+    one thing at a time
+  - fix(nacre): keep a permission switch pressed right after another one
+  - fix(nacre): show the permissions of an app nobody has changed yet
+  - feat(oyster): ask for keys, secrets and bot tokens in Oyster's own window
+  - feat(oyster): answer Channels, model keys and API keys for the Settings App
+  - fix(settings): only ask for a version by its real ids
+  - fix(settings): show the version a Team chose for an App
+  - feat(settings): change desktop widgets from the Settings App
+  - feat(settings): fork Apps and choose their version in the Settings App
+  - feat(tourtois): open Settings as an App like any other
+  - feat(hub): make Settings an App with its own team.settings capability
+  - feat(tourtois): open Settings in a window of the desktop
+  - feat(apps): add installed fork actions to tourtois and bazaar
+  - feat(oyster): answer Connections in the Settings App
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.52.0
+  - @fungi.computer/cairn@0.1.3
+  - @fungi.computer/caps@0.28.0
+  - @fungi.computer/ear-tag@0.3.6
+  - @fungi.computer/mule@0.7.0
+  - @fungi.computer/puffball@0.29.0
+  - @fungi.computer/sigils@0.5.0
+  - @fungi.computer/whistle@0.7.1
+
 ## 0.20.1
 
 ### Patch Changes

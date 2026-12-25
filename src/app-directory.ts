@@ -79,6 +79,18 @@ export type AppAuthorityEnforcement = z.output<
 /** A Release-declared Gill, preserving its rows/surface discrimination. */
 export type AppDirectoryGill = AppDeclaredGill;
 
+/** The version a Team chose for one App instead of the platform's. */
+export const appOverrideSchema = z.strictObject({
+  /** The App the override names. */
+  appId: z.string().min(1).optional(),
+  /** The Release the override pins. */
+  releaseId: z.string().min(1),
+  /**
+   * The surface route the override pins, or null when it pins none.
+   */
+  surfaceRoute: z.string().min(1).nullable(),
+});
+
 /** Reusable App metadata supplied by an embedding host; it conveys no permissions. */
 export const appDirectoryEntrySchema = z.strictObject({
   /** The address that selects this App. */
@@ -421,18 +433,7 @@ export const appDirectoryResponseSchema = z.lazy(() =>
         /**
          * The Release and surface route the Team has set for this App, or null when none.
          */
-        override: z
-          .strictObject({
-            /** The App the override names. */
-            appId: z.string().min(1).optional(),
-            /** The Release the override pins. */
-            releaseId: z.string().min(1),
-            /**
-             * The surface route the override pins, or null when it pins none.
-             */
-            surfaceRoute: z.string().min(1).nullable(),
-          })
-          .nullable(),
+        override: appOverrideSchema.nullable(),
         /**
          * The App's permission facts, or null when its Release cannot be
          * resolved now: nothing is shown and nothing is edited from a guess.

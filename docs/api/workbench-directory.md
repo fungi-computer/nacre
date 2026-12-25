@@ -134,6 +134,11 @@ const workbenchDirectorySchema: ZodPipe<ZodObject<{
         update: ZodOptional<...>;
         availableUpdate: ZodOptional<...>;
      }, $strict>>>;
+     override: ZodOptional<ZodNullable<ZodObject<{
+        appId: ZodOptional<...>;
+        releaseId: ZodString;
+        surfaceRoute: ZodNullable<...>;
+     }, $strict>>>;
   }, $strip>>;
   computer: ZodOptional<ZodObject<{
      computerId: ZodString;
