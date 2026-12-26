@@ -769,7 +769,7 @@ One invocation of a mounted child's own Release-declared command.
 type WorkbenchChildEvents = Readonly<{
   onComputerChoice?: () => Promise<void>;
   onComputerCreated?: (computerId) => Promise<void>;
-  onNavigation?: (input) => Promise<void>;
+  onNavigation?: (input, askedBy?) => Promise<void>;
   onAppOpen?: (input) => Promise<void>;
   onAppRole?: (role) => Promise<AppRoleChoice>;
   onSelectionChanged?: () => Promise<boolean>;

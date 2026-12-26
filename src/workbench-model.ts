@@ -17,7 +17,11 @@ import type {
   AppStatusItem,
   NoticeInput,
 } from "@fungi.computer/agar";
-import type { AppOpenInput, AppRoleChoice } from "@fungi.computer/agar/apps";
+import type {
+  AppOpenAsker,
+  AttributedAppOpen,
+  AppRoleChoice,
+} from "@fungi.computer/agar/apps";
 import type {
   WhistleExecutionOrigin,
   WhistleJsonValue,
@@ -62,9 +66,12 @@ export type WorkbenchChildEvents = Readonly<{
   /** Tell the shell a Computer was just created from this window, so it opens there. */
   onComputerCreated?: (computerId: string) => Promise<void>;
   /** Ask the embedding host to follow a file navigation request. */
-  onNavigation?: (input: FileNavigationInput) => Promise<void>;
+  onNavigation?: (
+    input: FileNavigationInput,
+    askedBy?: AppOpenAsker,
+  ) => Promise<void>;
   /** Ask the embedding host to open an App through its own admission policy. */
-  onAppOpen?: (input: AppOpenInput) => Promise<void>;
+  onAppOpen?: (input: AttributedAppOpen) => Promise<void>;
   /** Ask the embedding host which App its role routing would open for a role. */
   onAppRole?: (role: string) => Promise<AppRoleChoice>;
   /** Report a changed child selection; the host returns whether it handled it. */

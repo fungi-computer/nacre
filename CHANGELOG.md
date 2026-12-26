@@ -1,5 +1,18 @@
 # @fungi.computer/nacre
 
+## 0.21.3
+
+### Patch Changes
+
+- Changes since 0.21.2:
+
+  - fix(nacre): keep older shells opening Apps under the new host
+  - fix(nacre): say who every App open is for
+
+- Updated dependencies
+  - @fungi.computer/agar@0.54.1
+  - @fungi.computer/caps@0.28.0
+
 ## 0.21.2
 
 ### Patch Changes

@@ -288,6 +288,84 @@ it("Hub Agent sees only opening and its selected window, and cannot retain anoth
   }
 });
 
+it("says an Agent asked for what an App opens while its command runs", async () => {
+  const command = {
+    id: "show",
+    title: "Show",
+    category: "App",
+    projections: { agent: {} },
+  };
+  const opened: string[] = [];
+  let openAsApp = (): Promise<void> => Promise.reject(new Error("not mounted"));
+  const mount = childWorkbench(
+    () => Promise.resolve(),
+    undefined,
+    () =>
+      Promise.resolve({
+        commands: [command],
+        dispose: () => Promise.resolve(),
+        mount: async (options) => {
+          // What the App's own code reaches, and its host marks as a person's.
+          openAsApp = async () => {
+            await options.events.onNavigation?.({
+              computerId: "workspace",
+              path: "/workspace/plan.md",
+            });
+            await options.events.onAppOpen?.({
+              appId: "inkcap",
+              intent: { kind: "navigate", params: [] },
+              askedBy: "person",
+            });
+          };
+          await options.commands.handlers.registerCommands({
+            commands: [command],
+            agentAuthority: new WhistleAgentAuthority("automatic"),
+            invoke: async () => {
+              await openAsApp();
+              return null;
+            },
+          });
+          return {
+            setVisibility: () => Promise.resolve(undefined),
+            reconfigure: () => Promise.resolve(undefined),
+            requestClose: () => Promise.resolve(true),
+            requestBack: () => Promise.resolve(false),
+            requestForward: () => Promise.resolve(false),
+            activateNavigation: () => Promise.resolve(false),
+            activateStatus: () => Promise.resolve(false),
+            dispose: () => undefined,
+          };
+        },
+      }),
+  );
+  const child = await mount({
+    onAgentSessionSelection: () => Promise.resolve(),
+    onNavigation: (_, askedBy) => {
+      opened.push(askedBy ?? "nobody");
+      return Promise.resolve();
+    },
+    onAppOpen: (input) => {
+      opened.push(input.askedBy);
+      return Promise.resolve();
+    },
+    onAppRole: () => Promise.resolve(null),
+  });
+  try {
+    await mount.workbench.reportAgentSessionSelection("one", {
+      agentId: "agent",
+      sessionId: "session",
+    });
+    await mount.report.mock.lastCall?.[2]?.execute(
+      { namespace: "one", id: "show" },
+      { origin: "agent" },
+    );
+    await openAsApp();
+    expect(opened).toEqual(["agent", "agent", "person", "person"]);
+  } finally {
+    await child.dispose();
+  }
+});
+
 it("releases a window identity when mounting is cancelled during the lazy opening import", async () => {
   const mount = childWorkbench(() => Promise.resolve());
   const events = {

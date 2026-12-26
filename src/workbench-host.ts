@@ -1,3 +1,5 @@
+import type { FileNavigationInput } from "@fungi.computer/agar";
+import type { AttributedAppOpen } from "@fungi.computer/agar/apps";
 import type { WorkbenchAgentCommands } from "./workbench-agent-commands.js";
 import type { AppOpenController } from "@fungi.computer/agar/host";
 import type {
@@ -121,6 +123,48 @@ function forwardCommands(
     handlers: Object.freeze(handlers),
     dispose: validated.dispose,
   });
+}
+
+/**
+ * An App window's Agent commands and what it asks its host to open, joined: an
+ * App or file opened while an Agent runs one of its commands is the Agent's
+ * doing, not the person's. A person's open during such a run counts as the
+ * Agent's too, which only leaves it behind the floating windows.
+ */
+function attributeAgentRuns(
+  mount: AppSurfaceCommandMount,
+  events: TeamWorkbenchChildEvents,
+) {
+  let running = 0;
+  const { onAppOpen, onNavigation } = events;
+  const commands = Object.freeze({
+    ...mount,
+    agentCommands: Object.freeze({
+      snapshot: () => mount.agentCommands.snapshot(),
+      execute: async (
+        ...request: Parameters<typeof mount.agentCommands.execute>
+      ) => {
+        running += 1;
+        try {
+          return await mount.agentCommands.execute(...request);
+        } finally {
+          running -= 1;
+        }
+      },
+    }),
+  });
+  const attributed: TeamWorkbenchChildEvents = {
+    ...events,
+    ...(onAppOpen && {
+      onAppOpen: (input: AttributedAppOpen) =>
+        onAppOpen(running > 0 ? { ...input, askedBy: "agent" } : input),
+    }),
+    ...(onNavigation && {
+      onNavigation: (input: FileNavigationInput) =>
+        onNavigation(input, running > 0 ? "agent" : "person"),
+    }),
+  };
+  return { commands, events: attributed };
 }
 
 /**
@@ -500,19 +544,23 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
       if (this.#disposed)
         throw new DOMException("Workbench closed", "AbortError");
       const commands = (this.#commands ??= createAppSurfaceCommandHost());
-      commandMount = forwardCommands(
-        this.#options.log,
-        commands.mount(mountId, prepared.commands),
+      const attributed = attributeAgentRuns(
+        forwardCommands(
+          this.#options.log,
+          commands.mount(mountId, prepared.commands),
+          events,
+          childCommands,
+        ),
         events,
-        childCommands,
       );
+      commandMount = attributed.commands;
       this.#agentCommands.set(mountId, commandMount.agentCommands);
       const surface = await prepared.mount({
         container,
         hostWindow: this.#hostWindow,
         ...(request.title === undefined ? undefined : { title: request.title }),
         commands: commandMount,
-        events,
+        events: attributed.events,
         onDesktopSettings: (surfaceId) =>
           this.#options.services.suggestDesktopSettings(surfaceId),
         setup: this.#options.platform.controls.setup,
