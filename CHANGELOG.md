@@ -1,5 +1,21 @@
 # @fungi.computer/nacre
 
+## 0.22.0
+
+### Minor Changes
+
+- Changes since 0.21.5:
+
+  - fix(hub): give a job one holder that settings and calls agree on
+  - feat(apps): ask for the job an App does, not for our App by name
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.56.0
+  - @fungi.computer/puffball@0.30.0
+
 ## 0.21.5
 
 ### Patch Changes

@@ -2,6 +2,8 @@ import type { InstallationPhase } from "./installation-progress.js";
 import * as z from "zod";
 import type { AppPermissionRequest } from "@fungi.computer/agar";
 import {
+  appRoleOfCallTarget,
+  appCallRoleJobs,
   type AppDeclaration,
   type AppCapabilityId,
 } from "@fungi.computer/puffball/app";
@@ -751,6 +753,9 @@ export function appCallTargetName(
   }> | null,
   appId: string,
 ): string {
+  const role = appRoleOfCallTarget(appId);
+  if (role !== null)
+    return `whichever App handles ${appCallRoleJobs[role]} for this Team`;
   return (
     directory?.apps.find((app) => app.appId === appId)?.displayName ??
     directory?.installing?.find((app) => app.appId === appId)?.displayName ??

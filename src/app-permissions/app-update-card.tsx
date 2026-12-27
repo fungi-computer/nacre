@@ -3,6 +3,8 @@ import { Button } from "@fungi.computer/caps/components/button";
 import type { AppPermissionFacts, HeldUpdateView } from "../app-directory.js";
 import type { ReactNode } from "react";
 import { quotedAppName } from "./held-updates.js";
+import { appCallTargetName } from "./permissions.js";
+import { appRoleOfCallTarget } from "@fungi.computer/puffball/app";
 
 /**
  * What declining means. An App that follows its platform's default still gets
@@ -167,7 +169,10 @@ export function AppUpdateCard(
                 key: `${String(index)} ${appId} ${method}`,
                 detail: (
                   <code style={{ overflowWrap: "anywhere" }}>
-                    {appId} {method}
+                    {appRoleOfCallTarget(appId) === null
+                      ? appId
+                      : appCallTargetName(null, appId)}{" "}
+                    {method}
                   </code>
                 ),
               }))}
