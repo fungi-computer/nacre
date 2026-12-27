@@ -403,6 +403,16 @@ export const rejectedAppSchema = z.strictObject({
     .optional(),
 });
 
+/** An App that works on its earlier version because its update failed. */
+export const notUpdatedAppSchema = z.strictObject({
+  /** The installation this entry describes. */
+  installationId: z.string().min(1),
+  /** The name shown for the App. */
+  displayName: z.string().min(1),
+  /** One plain sentence: why the update failed. */
+  reason: z.string().min(1),
+});
+
 /**
  * What the Team's shell App has saved, for the person asking. A shell that has
  * nothing saved under a key can draw its own default for it at once, without
@@ -427,6 +437,8 @@ export const appDirectoryResponseSchema = z.lazy(() =>
     needsUpdate: z.array(rejectedAppSchema).optional(),
     /** Configured Apps whose default permissions are still being prepared. */
     installing: z.array(installingAppSchema).max(16).optional(),
+    /** Apps still on their earlier version because their update failed. */
+    notUpdated: z.array(notUpdatedAppSchema).optional(),
     /** What the shell App has saved; absent when the host does not say. */
     shellStorage: shellStorageSchema.optional(),
     /** The Team's App rows with their permissions. */

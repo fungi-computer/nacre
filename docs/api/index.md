@@ -595,7 +595,6 @@ type WorkbenchSetupPort = Readonly<{
   read: Promise<
     Readonly<{
       completion?: "unknown" | "pending" | "finished";
-      completionRefusal?: string;
       models: SetupState;
       media: SetupState;
       git: SetupState;

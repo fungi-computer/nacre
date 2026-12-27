@@ -4,6 +4,7 @@ import {
   appDirectoryEntrySchema,
   appOverrideSchema,
   rejectedAppSchema,
+  notUpdatedAppSchema,
   appRoleSelectionSchema,
   appPermissionFactsSchema,
   shellStorageSchema,
@@ -60,6 +61,8 @@ export const workbenchDirectorySchema = z
     needsUpdate: z.array(rejectedAppSchema).optional(),
     /** Starter Apps the host is still installing or could not install; entries clear once installed. */
     installing: z.array(installingAppSchema).max(16).optional(),
+    /** Apps still on their earlier version because their update failed. */
+    notUpdated: z.array(notUpdatedAppSchema).optional(),
     /** What the shell App has saved; absent when the host does not say. */
     shellStorage: shellStorageSchema.optional(),
   })

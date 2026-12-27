@@ -471,6 +471,23 @@ A rejected directory identity; no executable metadata or launch authority.
 
 ---
 
+### notUpdatedAppSchema
+
+```ts
+const notUpdatedAppSchema: ZodObject<
+  {
+    installationId: ZodString;
+    displayName: ZodString;
+    reason: ZodString;
+  },
+  $strict
+>;
+```
+
+An App that works on its earlier version because its update failed.
+
+---
+
 ### shellStorageSchema
 
 ```ts
@@ -521,6 +538,11 @@ const appDirectoryResponseSchema: ZodLazy<ZodObject<{
         code: ZodEnum<...>;
         message: ZodString;
      }, $strict>>;
+  }, $strict>>>;
+  notUpdated: ZodOptional<ZodArray<ZodObject<{
+     installationId: ZodString;
+     displayName: ZodString;
+     reason: ZodString;
   }, $strict>>>;
   shellStorage: ZodOptional<ZodObject<{
      savedKeys: ZodArray<ZodString>;

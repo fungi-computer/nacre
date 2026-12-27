@@ -178,6 +178,11 @@ const workbenchDirectorySchema: ZodPipe<ZodObject<{
         message: ZodString;
      }, $strict>>;
   }, $strict>>>;
+  notUpdated: ZodOptional<ZodArray<ZodObject<{
+     installationId: ZodString;
+     displayName: ZodString;
+     reason: ZodString;
+  }, $strict>>>;
   shellStorage: ZodOptional<ZodObject<{
      savedKeys: ZodArray<ZodString>;
      canWriteTeam: ZodBoolean;
@@ -195,6 +200,7 @@ const workbenchDirectorySchema: ZodPipe<ZodObject<{
   }>;
   needsUpdate?: object[];
   installing?: object[];
+  notUpdated?: object[];
   shellStorage?: {
      savedKeys: string[];
      canWriteTeam: boolean;
@@ -212,6 +218,7 @@ const workbenchDirectorySchema: ZodPipe<ZodObject<{
   }>;
   needsUpdate?: object[];
   installing?: object[];
+  notUpdated?: object[];
   shellStorage?: {
      savedKeys: string[];
      canWriteTeam: boolean;

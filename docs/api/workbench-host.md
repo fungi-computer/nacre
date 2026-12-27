@@ -50,7 +50,6 @@ get setup():
   | Readonly<{
   read: Promise<Readonly<{
      completion?: "unknown" | "pending" | "finished";
-     completionRefusal?: string;
      models: SetupState;
      media: SetupState;
      git: SetupState;
@@ -72,12 +71,11 @@ The host’s subscribed setup facts, shared with the shell and hosted Apps.
 ###### Returns
 
 \| `Readonly`\<\{ `read`: `Promise`\<`Readonly`\<\{ `completion?`: `"unknown"`
-\| `"pending"` \| `"finished"`; `completionRefusal?`: `string`; `models`:
-`SetupState`; `media`: `SetupState`; `git`: `SetupState`; `terminal`:
-`"unknown"` \| `"missing"` \| `"ready"` \| `"exec-only"`; `terminalReason?`:
-`string`; `computer?`: `Readonly`\<\{ `state`: `"queued"`; `position`: `number`;
-\}\>; \}\>\>; `subscribe`: () => `void`; `open`: `Promise`\<`SetupOutcome`\>;
-\}\> \| `undefined`
+\| `"pending"` \| `"finished"`; `models`: `SetupState`; `media`: `SetupState`;
+`git`: `SetupState`; `terminal`: `"unknown"` \| `"missing"` \| `"ready"` \|
+`"exec-only"`; `terminalReason?`: `string`; `computer?`: `Readonly`\<\{ `state`:
+`"queued"`; `position`: `number`; \}\>; \}\>\>; `subscribe`: () => `void`;
+`open`: `Promise`\<`SetupOutcome`\>; \}\> \| `undefined`
 
 ###### Implementation of
 

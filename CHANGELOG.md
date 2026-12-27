@@ -1,5 +1,17 @@
 # @fungi.computer/nacre
 
+## 0.22.1
+
+### Patch Changes
+
+- Changes since 0.22.0:
+
+  - fix(hub): keep setup refusals and account ids away from people
+  - fix(hub): open in bounded time and say which App did not update
+
+- Updated dependencies
+  - @fungi.computer/agar@0.57.0
+
 ## 0.22.0
 
 ### Minor Changes
