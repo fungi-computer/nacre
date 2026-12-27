@@ -235,8 +235,8 @@ export const appPermissionActions = {
       appId: z.string().min(1),
       /** Its source repository in Team Git. */
       repository: z.string().min(1),
-      /** Where the copy is built and published. */
-      releasesUrl: z.url(),
+      /** Where the copy is built and published, on a host that has a page for it. */
+      releasesUrl: z.url().optional(),
     }),
   ),
 };

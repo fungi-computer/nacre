@@ -173,6 +173,27 @@ for these.
 TeamWorkbenchHostHandle.forkableApps;
 ```
 
+##### readGillMedia
+
+###### Get Signature
+
+```ts
+get readGillMedia(): ((input, signal) => Promise<Blob | null>) | undefined;
+```
+
+The bytes of one row picture, read under the named App's own file grant. Absent
+when the host predates row pictures; the shell then shows glyphs.
+
+###### Returns
+
+((`input`, `signal`) => `Promise`\<`Blob` \| `null`\>) \| `undefined`
+
+###### Implementation of
+
+```ts
+TeamWorkbenchHostHandle.readGillMedia;
+```
+
 ##### platformDestinationGroups
 
 ###### Get Signature

@@ -119,6 +119,19 @@ Re-exports [WorkbenchGillRequest](index.md#workbenchgillrequest)
 
 ---
 
+### workbenchGillMediaRequestSchema
+
+Re-exports
+[workbenchGillMediaRequestSchema](index.md#workbenchgillmediarequestschema)
+
+---
+
+### WorkbenchGillMediaRequest
+
+Re-exports [WorkbenchGillMediaRequest](index.md#workbenchgillmediarequest)
+
+---
+
 ### desktopGillSelectionSchema
 
 Re-exports [desktopGillSelectionSchema](index.md#desktopgillselectionschema)

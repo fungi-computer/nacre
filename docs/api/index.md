@@ -97,6 +97,26 @@ readonly setup: WorkbenchSetupPort | undefined;
 Host-owned setup facts: the Team’s conversational completion and, when the final
 step was refused, why.
 
+##### readGillMedia?
+
+```ts
+optional readGillMedia?: (input, signal) => Promise<Blob | null>;
+```
+
+The bytes of one row picture, read under the named App's own file grant. Absent
+when the host predates row pictures; the shell then shows glyphs.
+
+###### Parameters
+
+| Parameter | Type                                                      |
+| --------- | --------------------------------------------------------- |
+| `input`   | [`WorkbenchGillMediaRequest`](#workbenchgillmediarequest) |
+| `signal`  | `AbortSignal`                                             |
+
+###### Returns
+
+`Promise`\<`Blob` \| `null`\>
+
 ##### platformDestinationGroups?
 
 ```ts
@@ -224,6 +244,11 @@ requestGill(input): Promise<
   title: Schema.String;
   state: Schema.Literal<"full">;
   rows: Schema.$Array<Schema.Struct<{
+     media: Schema.optional<Schema.Struct<{
+        format: Schema.Literals<...>;
+        path: Schema.optional<...>;
+        durationSeconds: Schema.optional<...>;
+     }>>;
      id: Schema.String;
      title: Schema.String;
      detail: Schema.optional<Schema.String>;
@@ -277,9 +302,11 @@ resource data.
 \[`Schema.Struct`\<\{ `kind`: `Schema.Literal`\<...\>; `param`: `Schema.String`;
 \}\>, `Schema.Struct`\<\{ `kind`: `Schema.Literal`\<...\>; \}\>\]\>\>; \} \| \{
 `viewId`: `Schema.String`; `title`: `Schema.String`; `state`:
-`Schema.Literal`\<`"full"`\>; `rows`: `Schema.$Array`\<`Schema.Struct`\<\{ `id`:
-`Schema.String`; `title`: `Schema.String`; `detail`:
-`Schema.optional`\<`Schema.String`\>; `tone`:
+`Schema.Literal`\<`"full"`\>; `rows`: `Schema.$Array`\<`Schema.Struct`\<\{
+`media`: `Schema.optional`\<`Schema.Struct`\<\{ `format`:
+`Schema.Literals`\<...\>; `path`: `Schema.optional`\<...\>; `durationSeconds`:
+`Schema.optional`\<...\>; \}\>\>; `id`: `Schema.String`; `title`:
+`Schema.String`; `detail`: `Schema.optional`\<`Schema.String`\>; `tone`:
 `Schema.optional`\<`Schema.Literals`\<readonly \[..., ..., ..., ..., ...\]\>\>;
 `status`: `Schema.optional`\<`Schema.Struct`\<\{ `label`: `Schema.String`;
 `tone`: `Schema.Literals`\<...\>; \}\>\>; `open`:
@@ -632,6 +659,7 @@ type WorkbenchHostServices = Pick<
   | "forkApp"
   | "forkableApps"
   | "requestGill"
+  | "readGillMedia"
   | "watchGillChanges"
   | "memberAvatar"
 > &
@@ -979,6 +1007,16 @@ Decoded Gill request for a surface in the host directory.
 
 ---
 
+### WorkbenchGillMediaRequest
+
+```ts
+type WorkbenchGillMediaRequest = typeof workbenchGillMediaRequestSchema.Type;
+```
+
+Decoded widget picture request.
+
+---
+
 ### DesktopGillSelection
 
 ```ts
@@ -1187,6 +1225,20 @@ const workbenchGillRequestSchema: Struct<{
 ```
 
 A declared Gill request addressed to one host-selected App surface.
+
+---
+
+### workbenchGillMediaRequestSchema
+
+```ts
+const workbenchGillMediaRequestSchema: Struct<{
+  surfaceId: String;
+  computerId: String;
+  path: String;
+}>;
+```
+
+One widget picture: a Computer image the admitted App itself may read.
 
 ---
 

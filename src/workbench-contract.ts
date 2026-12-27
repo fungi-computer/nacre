@@ -8,6 +8,7 @@ import type {
   WorkbenchChildEvents,
   WorkbenchChildHandle,
   WorkbenchChildLaunch,
+  WorkbenchGillMediaRequest,
   WorkbenchGillRequest,
   WorkbenchGillWatch,
   WorkbenchPlatformDestination,
@@ -46,6 +47,16 @@ export type TeamWorkbenchHostHandle = {
   directory(): Promise<WhistleJsonValue>;
   /** Invoke a declared Gill of an admitted App in this Team. No caller-provided resource data. */
   requestGill(input: WorkbenchGillRequest): Promise<GillReply>;
+  /**
+   * The bytes of one row picture, read under the named App's own file grant.
+   * Absent when the host predates row pictures; the shell then shows glyphs.
+   */
+  readGillMedia?:
+    | ((
+        input: WorkbenchGillMediaRequest,
+        signal: AbortSignal,
+      ) => Promise<Blob | null>)
+    | undefined;
   /** Observe resource changes; only the host owns the authenticated stream. Close while covered. */
   watchGillChanges(
     input: WorkbenchGillRequest,

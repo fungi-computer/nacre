@@ -118,6 +118,8 @@ export const appDirectoryEntrySchema = z.strictObject({
   handlers: z.array(z.literal("file.open")),
   /** The roles the App can fill. */
   roles: z.array(z.string().min(1)),
+  /** Set when the Release enforces a scoped key's repositories itself. */
+  repositoryScopedKeys: z.literal(true).optional(),
   /** Capabilities the Release declares: the ceiling for host consent, never a grant. */
   declaredCapabilities: z.array(z.string().min(1)),
   /** The calls the App's Release declares. */

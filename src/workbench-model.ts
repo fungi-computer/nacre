@@ -154,6 +154,24 @@ export const workbenchGillRequestSchema = Schema.Struct({
 });
 /** Decoded Gill request for a surface in the host directory. */
 export type WorkbenchGillRequest = typeof workbenchGillRequestSchema.Type;
+/** One widget picture: a Computer image the admitted App itself may read. */
+export const workbenchGillMediaRequestSchema = Schema.Struct({
+  /** The App surface whose Gill row names the file. */
+  surfaceId: workbenchGillRequestSchema.fields.surfaceId,
+  /** The Computer the placement selected. */
+  computerId: Schema.String.check(
+    Schema.isMinLength(1),
+    Schema.isMaxLength(256),
+  ),
+  /** The row's absolute file path. */
+  path: Schema.String.check(
+    Schema.isStartingWith("/"),
+    Schema.isMaxLength(4_096),
+  ),
+});
+/** Decoded widget picture request. */
+export type WorkbenchGillMediaRequest =
+  typeof workbenchGillMediaRequestSchema.Type;
 /** The member chooses a declared Gill and size in host-rendered Settings. */
 export const desktopGillSelectionSchema = z.strictObject({
   /** The App surface that declares the Gill. */

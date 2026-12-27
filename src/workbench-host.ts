@@ -336,6 +336,9 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
   get forkableApps(): TeamWorkbenchHostHandle["forkableApps"] {
     return this.#options.services.forkableApps?.bind(this.#options.services);
   }
+  get readGillMedia(): TeamWorkbenchHostHandle["readGillMedia"] {
+    return this.#options.services.readGillMedia?.bind(this.#options.services);
+  }
   requestGill(
     input: Parameters<TeamWorkbenchHostHandle["requestGill"]>[0],
   ): ReturnType<TeamWorkbenchHostHandle["requestGill"]> {

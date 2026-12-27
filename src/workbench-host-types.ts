@@ -106,6 +106,7 @@ export type WorkbenchHostServices = Pick<
   | "forkApp"
   | "forkableApps"
   | "requestGill"
+  | "readGillMedia"
   | "watchGillChanges"
   | "memberAvatar"
 > &

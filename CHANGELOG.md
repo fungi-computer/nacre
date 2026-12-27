@@ -1,5 +1,24 @@
 # @fungi.computer/nacre
 
+## 0.21.5
+
+### Patch Changes
+
+- Changes since 0.21.4:
+
+  - fix(prints): widget pictures are small re-encodes and videos are never read
+  - fix(oyster): enforce a key's repository scope by what a release holds, not
+    its app id
+  - fix(prints): show pictures and prompt titles in the recent outputs widget
+  - fix(settings): move forking an app off the desktop into settings
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.55.0
+  - @fungi.computer/gills@0.4.3
+  - @fungi.computer/puffball@0.29.1
+
 ## 0.21.4
 
 ### Patch Changes

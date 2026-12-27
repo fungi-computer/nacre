@@ -103,6 +103,7 @@ const workbenchDirectorySchema: ZodPipe<ZodObject<{
      }, $strict>>>;
      handlers: ZodArray<ZodLiteral<"file.open">>;
      roles: ZodArray<ZodString>;
+     repositoryScopedKeys: ZodOptional<ZodLiteral<true>>;
      declaredCapabilities: ZodArray<ZodString>;
      calls: ZodOptional<ZodPipe<ZodUnknown, ZodTransform<readonly object[], unknown>>>;
      commands: ZodPipe<ZodArray<ZodUnknown>, ZodTransform<Readonly<{
