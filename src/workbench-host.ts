@@ -36,6 +36,7 @@ import type {
   WorkbenchChildSurface,
   WorkbenchWarningEvent,
   WorkbenchWarningFields,
+  WorkbenchResolvedChild,
 } from "./workbench-host-types.js";
 
 /** A dashboard may keep this many child Apps mounted at once. */
@@ -182,6 +183,9 @@ class MountedChildHandle implements WorkbenchChildHandle {
       launch: WorkbenchChildLaunch,
     ) => Promise<void>,
     private readonly release: () => Promise<void>,
+    private readonly resolveLaunch: (
+      launch: WorkbenchChildLaunch,
+    ) => Pick<WorkbenchResolvedChild, "launch">,
   ) {}
 
   async setVisibility(visibility: "hidden" | "visible"): Promise<void> {
@@ -196,9 +200,13 @@ class MountedChildHandle implements WorkbenchChildHandle {
     await this.reconfigureCurrent(launch);
   }
 
-  async requestClose(): Promise<boolean> {
+  async requestClose(replacement?: WorkbenchChildLaunch): Promise<boolean> {
     if (this.#disposed) return true;
-    return this.surface.requestClose();
+    return this.surface.requestClose(
+      replacement === undefined
+        ? undefined
+        : this.resolveLaunch(replacement).launch,
+    );
   }
 
   async requestBack(): Promise<boolean> {
@@ -600,6 +608,7 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
             await release();
           }
         },
+        (next) => this.#options.resolveLaunch(next),
       );
     } catch (error) {
       await release();

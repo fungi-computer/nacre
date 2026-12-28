@@ -166,8 +166,11 @@ export type WindowHost<Launch extends WindowLaunch> = Readonly<{
   setVisibility: (visibility: "hidden" | "visible") => void | Promise<void>;
   /** Reconfigure the mounted App without replacing its iframe or root. */
   reconfigure: (launch: Launch, signal?: AbortSignal) => void | Promise<void>;
-  /** Ask the mounted App whether a user initiated close may discard work. */
-  requestClose?: () => boolean | Promise<boolean>;
+  /**
+   * Ask the mounted App whether its window may close. A replacement names the
+   * launch that takes the window over, so the host can let the App save there.
+   */
+  requestClose?: (replacement?: Launch) => boolean | Promise<boolean>;
   /** Ask the mounted App to go back in its own history; `true` when it did. */
   requestBack?: () => boolean | Promise<boolean>;
   /** Ask the mounted App to go forward in its own history; `true` when it did. */
@@ -949,6 +952,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
 
   const consultClose = async (
     record: WindowRecord<Launch, Container>,
+    replacement?: Launch,
   ): Promise<boolean> => {
     // Manager disposal is the host/process teardown path; it cannot wait for
     // an interactive dirty-buffer decision.
@@ -956,7 +960,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
     const requestClose = record.host?.requestClose;
     if (!requestClose) return true;
     try {
-      return await requestClose();
+      return await requestClose(replacement);
     } catch (error) {
       if (isCurrent(record)) {
         record.status = "error";
@@ -1089,9 +1093,10 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
     const operation = enqueueMutation(windowId, async () => {
       if (managerDisposed) return;
       const previous = records.get(windowId);
+      const descriptor = { ...launch, windowId };
       let restoreWithDesktop = false;
       if (previous) {
-        if (!(await consultClose(previous))) return;
+        if (!(await consultClose(previous, descriptor))) return;
         restoreWithDesktop = hiddenForDesktop.has(previous);
         retire(previous);
         try {
@@ -1107,7 +1112,6 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
           throw error;
         }
       }
-      const descriptor = { ...launch, windowId };
       const record = createRecord(
         descriptor,
         previous ? previous.generation + 1 : 1,

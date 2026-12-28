@@ -83,7 +83,7 @@ Current presentation state of a managed window.
 type WindowHost<Launch> = Readonly<{
   setVisibility: (visibility) => void | Promise<void>;
   reconfigure: (launch, signal?) => void | Promise<void>;
-  requestClose?: () => boolean | Promise<boolean>;
+  requestClose?: (replacement?) => boolean | Promise<boolean>;
   requestBack?: () => boolean | Promise<boolean>;
   requestForward?: () => boolean | Promise<boolean>;
   activateNavigation?: (activation) => boolean | Promise<boolean>;

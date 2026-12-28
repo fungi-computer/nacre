@@ -104,8 +104,11 @@ export type WorkbenchChildHandle = {
   setVisibility(visibility: "hidden" | "visible"): Promise<void>;
   /** Update the launch descriptor of the existing mount. */
   reconfigure(launch: WorkbenchChildLaunch): Promise<void>;
-  /** Ask whether the child permits a user-initiated close. */
-  requestClose(): Promise<boolean>;
+  /**
+   * Ask whether the child permits its window to close. A replacement names the
+   * launch that takes the window over.
+   */
+  requestClose(replacement?: WorkbenchChildLaunch): Promise<boolean>;
   /** Ask the child to go back one step in its own history; `true` when it did. */
   requestBack(): Promise<boolean>;
   /** Ask the child to go forward one step in its own history; `true` when it did. */

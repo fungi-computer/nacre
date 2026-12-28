@@ -1,5 +1,13 @@
 # @fungi.computer/nacre
 
+## 0.23.0
+
+### Minor Changes
+
+- Changes since 0.22.5:
+
+  - feat(nacre): tell a window which launch takes it over
+
 ## 0.22.5
 
 ### Patch Changes

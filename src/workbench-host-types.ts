@@ -35,12 +35,15 @@ export type WorkbenchResolvedChild = Readonly<{
 export type WorkbenchChildSurface = Pick<
   WorkbenchChildHandle,
   | "setVisibility"
-  | "requestClose"
   | "requestBack"
   | "requestForward"
   | "activateStatus"
   | "activateNavigation"
 > & {
+  /** Ask whether the child permits its window to close or to be replaced. */
+  requestClose(
+    replacement?: WorkbenchResolvedChild["launch"],
+  ): Promise<boolean>;
   /** Release the mounted child or host-owned observations. */
   dispose(): void;
   /** Replace the host-admitted selection while retaining the child document. */

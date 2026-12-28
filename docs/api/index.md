@@ -568,7 +568,6 @@ A launch checked against the embedding host's own installation authority.
 type WorkbenchChildSurface = Pick<
   WorkbenchChildHandle,
   | "setVisibility"
-  | "requestClose"
   | "requestBack"
   | "requestForward"
   | "activateStatus"
@@ -581,10 +580,11 @@ The host's real mounted App; selection and lease replacement stay with it.
 
 #### Type Declaration
 
-| Name            | Type                              | Description                                                             |
-| --------------- | --------------------------------- | ----------------------------------------------------------------------- |
-| `dispose()`     | () => `void`                      | Release the mounted child or host-owned observations.                   |
-| `reconfigure()` | (`launch`) => `Promise`\<`void`\> | Replace the host-admitted selection while retaining the child document. |
+| Name             | Type                                       | Description                                                             |
+| ---------------- | ------------------------------------------ | ----------------------------------------------------------------------- |
+| `requestClose()` | (`replacement?`) => `Promise`\<`boolean`\> | Ask whether the child permits its window to close or to be replaced.    |
+| `dispose()`      | () => `void`                               | Release the mounted child or host-owned observations.                   |
+| `reconfigure()`  | (`launch`) => `Promise`\<`void`\>          | Replace the host-admitted selection while retaining the child document. |
 
 ---
 
@@ -865,10 +865,17 @@ Update the launch descriptor of the existing mount.
 ##### requestClose()
 
 ```ts
-requestClose(): Promise<boolean>;
+requestClose(replacement?): Promise<boolean>;
 ```
 
-Ask whether the child permits a user-initiated close.
+Ask whether the child permits its window to close. A replacement names the
+launch that takes the window over.
+
+###### Parameters
+
+| Parameter      | Type                                                                                                                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `replacement?` | `Readonly`\<\{ `windowId`: `string`; `appId`: `string`; `releaseId`: `string`; `surfaceId`: `string`; `href`: `string`; `title?`: `string`; `openRequest`: `AppOpenRequest` \| `null`; \}\> |
 
 ###### Returns
 
