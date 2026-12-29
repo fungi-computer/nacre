@@ -114,6 +114,8 @@ export type WorkbenchHostServices = Pick<
   | "memberAvatar"
   | "teamCredit"
   | "agents"
+  | "watchShellRefusals"
+  | "prepareReplacement"
 > &
   Readonly<{
     /** Offer host-owned desktop Settings for this currently admitted surface. */

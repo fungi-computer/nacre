@@ -121,6 +121,22 @@ export type TeamWorkbenchHostHandle = {
    * Team's Apps or the person's settings, so the dashboard refreshes.
    */
   watchSettingsChanges(onChanged: () => Promise<void>): Promise<void>;
+  /**
+   * Hear the host refuse the shell's own doors because the Team has moved on,
+   * which no App window hears. Absent when the host predates it.
+   */
+  watchShellRefusals?:
+    | ((
+        onRefused: (runningReleaseId?: string) => Promise<void>,
+      ) => Promise<void>)
+    | undefined;
+  /**
+   * Admit the launch that is about to take a window over, and hold that
+   * admission for it. False while the host cannot admit it yet, as during a
+   * Team's move. Absent when the host predates it.
+   */
+  prepareReplacement?:
+    ((launch: WorkbenchChildLaunch) => Promise<boolean>) | undefined;
   /** The signed-in person's own avatar preference; the caller parses it. */
   memberAvatar(): Promise<WhistleJsonValue>;
   /**

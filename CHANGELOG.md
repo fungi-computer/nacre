@@ -1,5 +1,18 @@
 # @fungi.computer/nacre
 
+## 0.25.6
+
+### Patch Changes
+
+- Changes since 0.25.5:
+
+  - fix(hub): wait out the whole move, and say it once
+  - fix(hub): keep the recovery hooks, fixtures and docs within the gates
+  - fix(hub): recover an open desktop after an install that outlasts 45 seconds
+
+- Updated dependencies
+  - @fungi.computer/agar@0.59.4
+
 ## 0.25.5
 
 ### Patch Changes

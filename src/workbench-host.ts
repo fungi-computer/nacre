@@ -348,6 +348,20 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
     return this.#options.services.agents?.bind(this.#options.services);
   }
 
+  get prepareReplacement(): TeamWorkbenchHostHandle["prepareReplacement"] {
+    const prepare = this.#options.services.prepareReplacement?.bind(
+      this.#options.services,
+    );
+    if (!prepare) return undefined;
+    return (launch) => prepare(this.#options.resolveLaunch(launch).launch);
+  }
+
+  get watchShellRefusals(): TeamWorkbenchHostHandle["watchShellRefusals"] {
+    return this.#options.services.watchShellRefusals?.bind(
+      this.#options.services,
+    );
+  }
+
   get watchAgentWork(): TeamWorkbenchHostHandle["watchAgentWork"] {
     const { services, log } = this.#options;
     if (!services.watchAgentWork) return undefined;

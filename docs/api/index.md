@@ -179,6 +179,45 @@ Retry a failed starter installation, when this host offers trial installs.
 
 `Promise`\<`void`\>
 
+##### watchShellRefusals?
+
+```ts
+optional watchShellRefusals?: (onRefused) => Promise<void>;
+```
+
+Hear the host refuse the shell's own doors because the Team has moved on, which
+no App window hears. Absent when the host predates it.
+
+###### Parameters
+
+| Parameter   | Type                                         |
+| ----------- | -------------------------------------------- |
+| `onRefused` | (`runningReleaseId?`) => `Promise`\<`void`\> |
+
+###### Returns
+
+`Promise`\<`void`\>
+
+##### prepareReplacement?
+
+```ts
+optional prepareReplacement?: (launch) => Promise<boolean>;
+```
+
+Admit the launch that is about to take a window over, and hold that admission
+for it. False while the host cannot admit it yet, as during a Team's move.
+Absent when the host predates it.
+
+###### Parameters
+
+| Parameter | Type                                            |
+| --------- | ----------------------------------------------- |
+| `launch`  | [`WorkbenchChildLaunch`](#workbenchchildlaunch) |
+
+###### Returns
+
+`Promise`\<`boolean`\>
+
 ##### agents?
 
 ```ts
@@ -708,6 +747,8 @@ type WorkbenchHostServices = Pick<
   | "memberAvatar"
   | "teamCredit"
   | "agents"
+  | "watchShellRefusals"
+  | "prepareReplacement"
 > &
   Readonly<{
     suggestDesktopSettings: Promise<void>;

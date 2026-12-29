@@ -192,6 +192,49 @@ caller parses them. Absent when the host predates it.
 TeamWorkbenchHostHandle.agents;
 ```
 
+##### prepareReplacement
+
+###### Get Signature
+
+```ts
+get prepareReplacement(): ((launch) => Promise<boolean>) | undefined;
+```
+
+Admit the launch that is about to take a window over, and hold that admission
+for it. False while the host cannot admit it yet, as during a Team's move.
+Absent when the host predates it.
+
+###### Returns
+
+((`launch`) => `Promise`\<`boolean`\>) \| `undefined`
+
+###### Implementation of
+
+```ts
+TeamWorkbenchHostHandle.prepareReplacement;
+```
+
+##### watchShellRefusals
+
+###### Get Signature
+
+```ts
+get watchShellRefusals(): ((onRefused) => Promise<void>) | undefined;
+```
+
+Hear the host refuse the shell's own doors because the Team has moved on, which
+no App window hears. Absent when the host predates it.
+
+###### Returns
+
+((`onRefused`) => `Promise`\<`void`\>) \| `undefined`
+
+###### Implementation of
+
+```ts
+TeamWorkbenchHostHandle.watchShellRefusals;
+```
+
 ##### watchAgentWork
 
 ###### Get Signature
