@@ -1,5 +1,18 @@
 # @fungi.computer/nacre
 
+## 0.25.0
+
+### Minor Changes
+
+- Changes since 0.24.0:
+
+  - feat(tourtois): show the Team's credit in the top bar
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/caps@0.29.0
+
 ## 0.24.0
 
 ### Minor Changes

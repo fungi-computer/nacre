@@ -112,6 +112,7 @@ export type WorkbenchHostServices = Pick<
   | "readGillMedia"
   | "watchGillChanges"
   | "memberAvatar"
+  | "teamCredit"
   | "agents"
 > &
   Readonly<{

@@ -57,6 +57,11 @@ export type TeamWorkbenchHostHandle = {
         signal: AbortSignal,
       ) => Promise<Blob | null>)
     | undefined;
+  /**
+   * The Team's remaining credit; the caller parses it. Null for a member who may
+   * not see Billing. Absent on a host without credit, such as Oyster.
+   */
+  teamCredit?: (() => Promise<WhistleJsonValue>) | undefined;
   /** Observe resource changes; only the host owns the authenticated stream. Close while covered. */
   watchGillChanges(
     input: WorkbenchGillRequest,

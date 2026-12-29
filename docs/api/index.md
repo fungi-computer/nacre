@@ -117,6 +117,19 @@ when the host predates row pictures; the shell then shows glyphs.
 
 `Promise`\<`Blob` \| `null`\>
 
+##### teamCredit?
+
+```ts
+optional teamCredit?: () => Promise<WhistleJsonValue>;
+```
+
+The Team's remaining credit; the caller parses it. Null for a member who may not
+see Billing. Absent on a host without credit, such as Oyster.
+
+###### Returns
+
+`Promise`\<`WhistleJsonValue`\>
+
 ##### platformDestinationGroups?
 
 ```ts
@@ -693,6 +706,7 @@ type WorkbenchHostServices = Pick<
   | "readGillMedia"
   | "watchGillChanges"
   | "memberAvatar"
+  | "teamCredit"
   | "agents"
 > &
   Readonly<{

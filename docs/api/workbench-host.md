@@ -237,6 +237,27 @@ when the host predates row pictures; the shell then shows glyphs.
 TeamWorkbenchHostHandle.readGillMedia;
 ```
 
+##### teamCredit
+
+###### Get Signature
+
+```ts
+get teamCredit(): (() => Promise<WhistleJsonValue>) | undefined;
+```
+
+The Team's remaining credit; the caller parses it. Null for a member who may not
+see Billing. Absent on a host without credit, such as Oyster.
+
+###### Returns
+
+(() => `Promise`\<`WhistleJsonValue`\>) \| `undefined`
+
+###### Implementation of
+
+```ts
+TeamWorkbenchHostHandle.teamCredit;
+```
+
 ##### platformDestinationGroups
 
 ###### Get Signature

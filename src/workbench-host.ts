@@ -374,6 +374,9 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
   get readGillMedia(): TeamWorkbenchHostHandle["readGillMedia"] {
     return this.#options.services.readGillMedia?.bind(this.#options.services);
   }
+  get teamCredit(): TeamWorkbenchHostHandle["teamCredit"] {
+    return this.#options.services.teamCredit?.bind(this.#options.services);
+  }
   requestGill(
     input: Parameters<TeamWorkbenchHostHandle["requestGill"]>[0],
   ): ReturnType<TeamWorkbenchHostHandle["requestGill"]> {
