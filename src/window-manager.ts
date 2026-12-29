@@ -12,6 +12,7 @@ import {
   type AppNavigationState,
   type AppStatusAction,
   type AppStatusItem,
+  type AgentActivity,
 } from "@fungi.computer/agar";
 
 /**
@@ -123,6 +124,18 @@ function sameStatusItems(
   return JSON.stringify(current) === JSON.stringify(next);
 }
 
+function sameAgentActivity(
+  current: AgentActivity | null,
+  next: AgentActivity | null,
+): boolean {
+  if (current === null || next === null) return current === next;
+  return (
+    current.agentId === next.agentId &&
+    current.sessionId === next.sessionId &&
+    current.phase === next.phase
+  );
+}
+
 function sameNavigation(
   current: AppNavigationState | null,
   next: AppNavigationState | null,
@@ -195,6 +208,8 @@ export type WindowEvents = Readonly<{
   onNavigationState: (state: AppNavigationState | null) => void;
   /** The App's latest parsed status readouts; an empty list clears them. */
   onStatusItems: (items: readonly AppStatusItem[]) => void;
+  /** The App's open conversation phase; `null` withdraws it. */
+  onAgentActivity: (activity: AgentActivity | null) => void;
 }>;
 
 /** Immutable snapshot of one window and its mount generation. */
@@ -228,6 +243,8 @@ export type WindowProjection<
   navigation: AppNavigationState | null;
   /** The App's status readouts for its window's status bar. */
   statusItems: readonly AppStatusItem[];
+  /** The open conversation's phase; null while the App reports none. */
+  agentActivity: AgentActivity | null;
 }>;
 
 /** The phase a window failed in: opening its App, or the App running. */
@@ -376,6 +393,8 @@ type WindowRecord<Launch extends WindowLaunch, Container> = {
   visibilityVersion: number;
   navigation: AppNavigationState | null;
   statusItems: readonly AppStatusItem[];
+  /** The open conversation's phase; null while the App reports none. */
+  agentActivity: AgentActivity | null;
   computerChoice: (() => void) | undefined;
 };
 
@@ -431,6 +450,8 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
         // A loading, hidden or failed App offers no Back or Forward.
         navigation: record.status === "ready" ? record.navigation : null,
         statusItems: record.statusItems,
+        // A failed or crashed App is doing nothing.
+        agentActivity: record.error === undefined ? record.agentActivity : null,
       };
       const withError =
         record.error === undefined
@@ -666,6 +687,15 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
               record.statusItems = items;
               notify();
             },
+            onAgentActivity: (activity) => {
+              if (
+                !isActive(record) ||
+                sameAgentActivity(record.agentActivity, activity)
+              )
+                return;
+              record.agentActivity = activity;
+              notify();
+            },
           },
         ),
       );
@@ -778,6 +808,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
     visibilityVersion: 0,
     navigation: null,
     statusItems: [],
+    agentActivity: null,
     computerChoice: undefined,
   });
 

@@ -118,4 +118,18 @@ export type TeamWorkbenchHostHandle = {
   watchSettingsChanges(onChanged: () => Promise<void>): Promise<void>;
   /** The signed-in person's own avatar preference; the caller parses it. */
   memberAvatar(): Promise<WhistleJsonValue>;
+  /**
+   * The Team's Agents, each with its id, name and avatar, first Agent first;
+   * the caller parses them. Absent when the host predates it.
+   */
+  agents?: (() => Promise<WhistleJsonValue>) | undefined;
+  /**
+   * Hear the run state of the person's conversations, each time one changes.
+   * Absent when the host predates it.
+   */
+  watchAgentWork?:
+    | ((
+        onChange: (sessions: WhistleJsonValue) => Promise<void>,
+      ) => Promise<WorkbenchGillWatch>)
+    | undefined;
 };

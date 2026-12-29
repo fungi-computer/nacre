@@ -567,6 +567,44 @@ describe("window history requests", () => {
   });
 });
 
+it("keeps the phase a window's chat reports and drops it on crash or close", async () => {
+  const mounted: WindowEvents[] = [];
+  const manager = createWindowManager<Launch, Container>({
+    createContainer: ({ windowId }) => ({ paneId: windowId }),
+    mount: (_container, _launch, _signal, events) => {
+      mounted.push(events);
+      return {
+        ...host(() => undefined),
+        setVisibility: () => {
+          throw new Error("the App died");
+        },
+      };
+    },
+  });
+  const chat = () => manager.read().windows[0]?.agentActivity ?? null;
+  await manager.open(launch("grove"));
+  const activity = {
+    agentId: "agent",
+    sessionId: "session",
+    phase: "responding",
+    chosen: true,
+  } as const;
+  mounted[0]?.onAgentActivity(activity);
+  expect(chat()).toEqual(activity);
+  mounted[0]?.onAgentActivity(null);
+  expect(chat()).toBeNull();
+  mounted[0]?.onAgentActivity(activity);
+  await manager.minimize("grove");
+  expect(manager.read().windows[0]?.error).toBeDefined();
+  expect(chat()).toBeNull();
+  await manager.close("grove");
+  await manager.open(launch("grove"));
+  // The replaced generation can no longer speak for the window.
+  mounted[0]?.onAgentActivity(activity);
+  expect(chat()).toBeNull();
+  await manager.dispose();
+});
+
 describe("window status actions", () => {
   it("delivers only enabled items and options the App declares now", async () => {
     const delivered: unknown[] = [];

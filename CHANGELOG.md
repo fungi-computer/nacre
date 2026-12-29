@@ -1,5 +1,22 @@
 # @fungi.computer/nacre
 
+## 0.24.0
+
+### Minor Changes
+
+- Changes since 0.23.0:
+
+  - fix(tourtois): follow Agent work only when seen, and keep the open chat
+  - fix(grove): keep the top bar on the chat the person opened, and show its
+    state
+  - feat(tourtois): wear the last opened chat's Agent in the top bar
+  - feat(tourtois): move the top bar avatar with the open chat
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/agar@0.59.0
+
 ## 0.23.0
 
 ### Minor Changes

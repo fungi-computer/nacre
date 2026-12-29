@@ -171,6 +171,51 @@ for these.
 TeamWorkbenchHostHandle.forkableApps;
 ```
 
+##### agents
+
+###### Get Signature
+
+```ts
+get agents(): (() => Promise<WhistleJsonValue>) | undefined;
+```
+
+The Team's Agents, each with its id, name and avatar, first Agent first; the
+caller parses them. Absent when the host predates it.
+
+###### Returns
+
+(() => `Promise`\<`WhistleJsonValue`\>) \| `undefined`
+
+###### Implementation of
+
+```ts
+TeamWorkbenchHostHandle.agents;
+```
+
+##### watchAgentWork
+
+###### Get Signature
+
+```ts
+get watchAgentWork():
+  | ((onChange) => Promise<WorkbenchGillWatch>)
+  | undefined;
+```
+
+Hear the run state of the person's conversations, each time one changes. Absent
+when the host predates it.
+
+###### Returns
+
+\| ((`onChange`) =>
+`Promise`\<[`WorkbenchGillWatch`](index.md#workbenchgillwatch)\>) \| `undefined`
+
+###### Implementation of
+
+```ts
+TeamWorkbenchHostHandle.watchAgentWork;
+```
+
 ##### readGillMedia
 
 ###### Get Signature

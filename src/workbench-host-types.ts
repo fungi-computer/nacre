@@ -112,10 +112,13 @@ export type WorkbenchHostServices = Pick<
   | "readGillMedia"
   | "watchGillChanges"
   | "memberAvatar"
+  | "agents"
 > &
   Readonly<{
     /** Offer host-owned desktop Settings for this currently admitted surface. */
     suggestDesktopSettings(surfaceId: string): Promise<void>;
+    /** Follow the run state of the person's conversations until stopped. */
+    watchAgentWork?(onChange: (sessions: WhistleJsonValue) => void): () => void;
     /** Release the mounted child or host-owned observations. */
     dispose(): void;
   }>;
@@ -156,6 +159,7 @@ export type WorkbenchHostControls = Readonly<{
 /** Retained host warning identifiers; adapters own their diagnostic sink. */
 export type WorkbenchWarningEvent =
   | "team_workbench_commands_failed"
+  | "team_workbench_agent_work_notification_failed"
   | "team_workbench_settings_notification_failed"
   | "team_workbench_focus_notification_failed";
 /** Fields of a retained child/settings notification failure. */

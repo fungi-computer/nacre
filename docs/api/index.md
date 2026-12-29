@@ -166,6 +166,38 @@ Retry a failed starter installation, when this host offers trial installs.
 
 `Promise`\<`void`\>
 
+##### agents?
+
+```ts
+optional agents?: () => Promise<WhistleJsonValue>;
+```
+
+The Team's Agents, each with its id, name and avatar, first Agent first; the
+caller parses them. Absent when the host predates it.
+
+###### Returns
+
+`Promise`\<`WhistleJsonValue`\>
+
+##### watchAgentWork?
+
+```ts
+optional watchAgentWork?: (onChange) => Promise<WorkbenchGillWatch>;
+```
+
+Hear the run state of the person's conversations, each time one changes. Absent
+when the host predates it.
+
+###### Parameters
+
+| Parameter  | Type                                |
+| ---------- | ----------------------------------- |
+| `onChange` | (`sessions`) => `Promise`\<`void`\> |
+
+###### Returns
+
+`Promise`\<[`WorkbenchGillWatch`](#workbenchgillwatch)\>
+
 #### Methods
 
 ##### team()
@@ -661,9 +693,11 @@ type WorkbenchHostServices = Pick<
   | "readGillMedia"
   | "watchGillChanges"
   | "memberAvatar"
+  | "agents"
 > &
   Readonly<{
     suggestDesktopSettings: Promise<void>;
+    watchAgentWork?: () => void;
     dispose: void;
   }>;
 ```
@@ -697,6 +731,7 @@ Controls offered by the real embedding host, never grants lent by the App.
 ```ts
 type WorkbenchWarningEvent =
   | "team_workbench_commands_failed"
+  | "team_workbench_agent_work_notification_failed"
   | "team_workbench_settings_notification_failed"
   | "team_workbench_focus_notification_failed";
 ```
@@ -805,6 +840,7 @@ type WorkbenchChildEvents = Readonly<{
   onFocus?: (focused) => Promise<void>;
   onNavigationState?: (state) => Promise<void>;
   onStatusItems?: (items) => Promise<void>;
+  onAgentActivity?: (activity) => Promise<void>;
   onNotice?: (notice) => Promise<void>;
 }>;
 ```

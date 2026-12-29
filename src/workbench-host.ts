@@ -344,6 +344,33 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
   get forkableApps(): TeamWorkbenchHostHandle["forkableApps"] {
     return this.#options.services.forkableApps?.bind(this.#options.services);
   }
+  get agents(): TeamWorkbenchHostHandle["agents"] {
+    return this.#options.services.agents?.bind(this.#options.services);
+  }
+
+  get watchAgentWork(): TeamWorkbenchHostHandle["watchAgentWork"] {
+    const { services, log } = this.#options;
+    if (!services.watchAgentWork) return undefined;
+    return (onChange) => {
+      const stop = services.watchAgentWork?.((sessions) => {
+        void onChange(sessions).catch((cause: unknown) => {
+          log("team_workbench_agent_work_notification_failed", { cause });
+        });
+      });
+      if (stop) this.#releases.push(stop);
+      return Promise.resolve({
+        close: () => {
+          const held = stop ? this.#releases.indexOf(stop) : -1;
+          if (held !== -1) {
+            this.#releases.splice(held, 1);
+            stop?.();
+          }
+          return Promise.resolve();
+        },
+      });
+    };
+  }
+
   get readGillMedia(): TeamWorkbenchHostHandle["readGillMedia"] {
     return this.#options.services.readGillMedia?.bind(this.#options.services);
   }

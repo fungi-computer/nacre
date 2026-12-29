@@ -111,6 +111,7 @@ type WindowEvents = Readonly<{
   onComputerChoice: () => Promise<void>;
   onNavigationState: (state) => void;
   onStatusItems: (items) => void;
+  onAgentActivity: (activity) => void;
 }>;
 ```
 
@@ -132,6 +133,7 @@ type WindowProjection<Launch, Container> = Readonly<{
   cleanupError?: unknown;
   navigation: AppNavigationState | null;
   statusItems: readonly AppStatusItem[];
+  agentActivity: AgentActivity | null;
 }>;
 ```
 
