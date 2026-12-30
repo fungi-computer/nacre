@@ -4,6 +4,7 @@
  * never reaches the App that asked. They use the desktop's own styles.
  */
 export * from "./connection-form.js";
+export * from "./channel-access.js";
 export * from "./discord-form.js";
 export * from "./key-form.js";
 export * from "./vault-contract.js";

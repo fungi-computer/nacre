@@ -46,6 +46,8 @@
     "package/dist/installing-app.js",
     "package/dist/keys.d.ts",
     "package/dist/keys.js",
+    "package/dist/settings-forms/channel-access.d.ts",
+    "package/dist/settings-forms/channel-access.js",
     "package/dist/settings-forms/connection-form.d.ts",
     "package/dist/settings-forms/connection-form.js",
     "package/dist/settings-forms/discord-form.d.ts",

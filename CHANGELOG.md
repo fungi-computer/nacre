@@ -1,5 +1,20 @@
 # @fungi.computer/nacre
 
+## 0.26.0
+
+### Minor Changes
+
+- Changes since 0.25.12:
+
+  - fix(channels): keep the instructions notice out of the first Team page load
+  - fix(channels): treat every outside writer as a stranger to the owner
+  - feat(channels): choose outside access without private prompt context
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/agar@0.62.0
+
 ## 0.25.12
 
 ### Patch Changes
