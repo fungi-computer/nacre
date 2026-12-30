@@ -43,6 +43,7 @@ export type WorkbenchChildSurface = Pick<
   /** Ask whether the child permits its window to close or to be replaced. */
   requestClose(
     replacement?: WorkbenchResolvedChild["launch"],
+    mode?: "automatic",
   ): Promise<boolean>;
   /** Release the mounted child or host-owned observations. */
   dispose(): void;
@@ -116,6 +117,8 @@ export type WorkbenchHostServices = Pick<
   | "agents"
   | "watchShellRefusals"
   | "prepareReplacement"
+  | "reportWindowRecovery"
+  | "automaticReplacement"
 > &
   Readonly<{
     /** Offer host-owned desktop Settings for this currently admitted surface. */

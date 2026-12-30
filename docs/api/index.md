@@ -88,6 +88,14 @@ sandboxed frame with its own separately resolved approvals.
 
 #### Properties
 
+##### automaticReplacement?
+
+```ts
+readonly optional automaticReplacement?: true;
+```
+
+This host preserves automatic close consultations all the way to the App.
+
 ##### setup
 
 ```ts
@@ -190,9 +198,9 @@ no App window hears. Absent when the host predates it.
 
 ###### Parameters
 
-| Parameter   | Type                                         |
-| ----------- | -------------------------------------------- |
-| `onRefused` | (`runningReleaseId?`) => `Promise`\<`void`\> |
+| Parameter   | Type                                                              |
+| ----------- | ----------------------------------------------------------------- |
+| `onRefused` | (`runningReleaseId?`, `runningAuthority?`) => `Promise`\<`void`\> |
 
 ###### Returns
 
@@ -217,6 +225,41 @@ Absent when the host predates it.
 ###### Returns
 
 `Promise`\<`boolean`\>
+
+##### checkPageUpdate?
+
+```ts
+optional checkPageUpdate?: (idleWindows, offer, asked?) => void;
+```
+
+Automatic checks only reload empty desktops. A person's `asked` check may
+consult open Apps, then silently recheck behind an input barrier. The shell
+returns the stable window count, or null for unsaved desktop changes/moves.
+`offer` also presents each manual outcome, even after an earlier offer.
+
+###### Parameters
+
+| Parameter     | Type                     |
+| ------------- | ------------------------ |
+| `idleWindows` | () => `number` \| `null` |
+| `offer`       | (`message?`) => `void`   |
+| `asked?`      | `true`                   |
+
+###### Returns
+
+`void`
+
+##### reportWindowRecovery?
+
+```ts
+optional reportWindowRecovery?: () => void;
+```
+
+The shell successfully replaced a window after a selection change.
+
+###### Returns
+
+`void`
 
 ##### agents?
 
@@ -664,11 +707,11 @@ The host's real mounted App; selection and lease replacement stay with it.
 
 #### Type Declaration
 
-| Name             | Type                                       | Description                                                             |
-| ---------------- | ------------------------------------------ | ----------------------------------------------------------------------- |
-| `requestClose()` | (`replacement?`) => `Promise`\<`boolean`\> | Ask whether the child permits its window to close or to be replaced.    |
-| `dispose()`      | () => `void`                               | Release the mounted child or host-owned observations.                   |
-| `reconfigure()`  | (`launch`) => `Promise`\<`void`\>          | Replace the host-admitted selection while retaining the child document. |
+| Name             | Type                                                | Description                                                             |
+| ---------------- | --------------------------------------------------- | ----------------------------------------------------------------------- |
+| `requestClose()` | (`replacement?`, `mode?`) => `Promise`\<`boolean`\> | Ask whether the child permits its window to close or to be replaced.    |
+| `dispose()`      | () => `void`                                        | Release the mounted child or host-owned observations.                   |
+| `reconfigure()`  | (`launch`) => `Promise`\<`void`\>                   | Replace the host-admitted selection while retaining the child document. |
 
 ---
 
@@ -749,6 +792,8 @@ type WorkbenchHostServices = Pick<
   | "agents"
   | "watchShellRefusals"
   | "prepareReplacement"
+  | "reportWindowRecovery"
+  | "automaticReplacement"
 > &
   Readonly<{
     suggestDesktopSettings: Promise<void>;
@@ -956,7 +1001,7 @@ Update the launch descriptor of the existing mount.
 ##### requestClose()
 
 ```ts
-requestClose(replacement?): Promise<boolean>;
+requestClose(replacement?, mode?): Promise<boolean>;
 ```
 
 Ask whether the child permits its window to close. A replacement names the
@@ -967,6 +1012,7 @@ launch that takes the window over.
 | Parameter      | Type                                                                                                                                                                                        |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `replacement?` | `Readonly`\<\{ `windowId`: `string`; `appId`: `string`; `releaseId`: `string`; `surfaceId`: `string`; `href`: `string`; `title?`: `string`; `openRequest`: `AppOpenRequest` \| `null`; \}\> |
+| `mode?`        | `"automatic"`                                                                                                                                                                               |
 
 ###### Returns
 

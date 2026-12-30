@@ -35,6 +35,8 @@ export type TeamWorkbenchChildEvents = WorkbenchChildEvents &
  * in its own sandboxed frame with its own separately resolved approvals.
  */
 export type TeamWorkbenchHostHandle = {
+  /** This host preserves automatic close consultations all the way to the App. */
+  readonly automaticReplacement?: true | undefined;
   /** Host-owned setup facts: the Team’s conversational completion and, when the final step was refused, why. */
   readonly setup: WorkbenchSetupPort | undefined;
   /** The authenticated Team hosting this dashboard; the caller parses it. */
@@ -127,7 +129,10 @@ export type TeamWorkbenchHostHandle = {
    */
   watchShellRefusals?:
     | ((
-        onRefused: (runningReleaseId?: string) => Promise<void>,
+        onRefused: (
+          runningReleaseId?: string,
+          runningAuthority?: string,
+        ) => Promise<void>,
       ) => Promise<void>)
     | undefined;
   /**
@@ -137,6 +142,19 @@ export type TeamWorkbenchHostHandle = {
    */
   prepareReplacement?:
     ((launch: WorkbenchChildLaunch) => Promise<boolean>) | undefined;
+  /** Automatic checks only reload empty desktops. A person's `asked` check may
+   * consult open Apps, then silently recheck behind an input barrier. The shell
+   * returns the stable window count, or null for unsaved desktop changes/moves.
+   * `offer` also presents each manual outcome, even after an earlier offer. */
+  checkPageUpdate?:
+    | ((
+        idleWindows: () => number | null,
+        offer: (message?: string) => void,
+        asked?: true,
+      ) => void)
+    | undefined;
+  /** The shell successfully replaced a window after a selection change. */
+  reportWindowRecovery?: (() => void) | undefined;
   /** The signed-in person's own avatar preference; the caller parses it. */
   memberAvatar(): Promise<WhistleJsonValue>;
   /**

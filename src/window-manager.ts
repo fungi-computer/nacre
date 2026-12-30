@@ -183,7 +183,10 @@ export type WindowHost<Launch extends WindowLaunch> = Readonly<{
    * Ask the mounted App whether its window may close. A replacement names the
    * launch that takes the window over, so the host can let the App save there.
    */
-  requestClose?: (replacement?: Launch) => boolean | Promise<boolean>;
+  requestClose?: (
+    replacement?: Launch,
+    mode?: "automatic",
+  ) => boolean | Promise<boolean>;
   /** Ask the mounted App to go back in its own history; `true` when it did. */
   requestBack?: () => boolean | Promise<boolean>;
   /** Ask the mounted App to go forward in its own history; `true` when it did. */
@@ -311,7 +314,11 @@ export type WindowManager<Launch extends WindowLaunch, Container> = Readonly<{
     derive: (current: Launch) => Launch,
   ) => Promise<void>;
   /** Consult the old App, dispose it, then create a new mount generation. */
-  replace: (windowId: string, launch: Launch) => Promise<void>;
+  replace: (
+    windowId: string,
+    launch: Launch,
+    mode?: "automatic",
+  ) => Promise<void>;
   /** Ask a ready window's App to go back; `false` when it cannot. */
   back: (windowId: string) => Promise<boolean>;
   /** Ask a ready window's App to go forward; `false` when it cannot. */
@@ -384,6 +391,8 @@ type WindowRecord<Launch extends WindowLaunch, Container> = {
   mountPromise: Promise<void> | undefined;
   hostOperation: Promise<void> | undefined;
   reconfigureController: AbortController | undefined;
+  /** A person closing the window must not queue behind a silent question. */
+  cancelAutomaticClose: (() => void) | undefined;
   closeRequested: boolean;
   error: unknown;
   failedWhile: WindowFailedWhile | undefined;
@@ -799,6 +808,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
     mountPromise: undefined,
     hostOperation: undefined,
     reconfigureController: undefined,
+    cancelAutomaticClose: undefined,
     closeRequested: false,
     error: undefined,
     failedWhile: undefined,
@@ -984,14 +994,31 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
   const consultClose = async (
     record: WindowRecord<Launch, Container>,
     replacement?: Launch,
+    mode?: "automatic",
   ): Promise<boolean> => {
     // Manager disposal is the host/process teardown path; it cannot wait for
     // an interactive dirty-buffer decision.
     if (managerDisposed) return true;
+    if (mode === "automatic" && record.closeRequested) return false;
     const requestClose = record.host?.requestClose;
-    if (!requestClose) return true;
+    if (!requestClose) return mode !== "automatic" || record.host === undefined;
+    const cancelled =
+      mode === "automatic"
+        ? new Promise<boolean>((resolve) => {
+            record.cancelAutomaticClose = () => {
+              resolve(false);
+            };
+          })
+        : undefined;
     try {
-      return await requestClose(replacement);
+      const question = mode
+        ? requestClose(replacement, mode)
+        : requestClose(replacement);
+      const allowed =
+        cancelled === undefined
+          ? await question
+          : await Promise.race([question, cancelled]);
+      return allowed && (mode !== "automatic" || !record.closeRequested);
     } catch (error) {
       if (isCurrent(record)) {
         record.status = "error";
@@ -1000,6 +1027,8 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
         notify();
       }
       throw error;
+    } finally {
+      if (cancelled !== undefined) record.cancelAutomaticClose = undefined;
     }
   };
 
@@ -1010,6 +1039,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
     // close still performs the dirty-buffer consultation before disposal, but
     // a late reconfiguration result must not become the committed launch.
     current?.reconfigureController?.abort();
+    current?.cancelAutomaticClose?.();
     if (current) current.closeRequested = true;
     return enqueueMutation(windowId, async () => {
       if (!hadRecordAtCall) return;
@@ -1119,7 +1149,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
   const reconfigure = (windowId: string, launch: Launch) =>
     update(windowId, () => launch);
 
-  const replace = (windowId: string, launch: Launch) => {
+  const replace = (windowId: string, launch: Launch, mode?: "automatic") => {
     let mounted: Promise<void> | undefined;
     const operation = enqueueMutation(windowId, async () => {
       if (managerDisposed) return;
@@ -1127,7 +1157,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
       const descriptor = { ...launch, windowId };
       let restoreWithDesktop = false;
       if (previous) {
-        if (!(await consultClose(previous, descriptor))) return;
+        if (!(await consultClose(previous, descriptor, mode))) return;
         restoreWithDesktop = hiddenForDesktop.has(previous);
         retire(previous);
         try {
@@ -1233,6 +1263,7 @@ export function createWindowManager<Launch extends WindowLaunch, Container>(
     for (const record of records.values()) {
       record.closeRequested = true;
       record.reconfigureController?.abort();
+      record.cancelAutomaticClose?.();
     }
     try {
       // Finish already-enqueued setup/state work before taking the record

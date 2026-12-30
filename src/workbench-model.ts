@@ -111,7 +111,10 @@ export type WorkbenchChildHandle = {
    * Ask whether the child permits its window to close. A replacement names the
    * launch that takes the window over.
    */
-  requestClose(replacement?: WorkbenchChildLaunch): Promise<boolean>;
+  requestClose(
+    replacement?: WorkbenchChildLaunch,
+    mode?: "automatic",
+  ): Promise<boolean>;
   /** Ask the child to go back one step in its own history; `true` when it did. */
   requestBack(): Promise<boolean>;
   /** Ask the child to go forward one step in its own history; `true` when it did. */

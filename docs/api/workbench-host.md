@@ -192,6 +192,46 @@ caller parses them. Absent when the host predates it.
 TeamWorkbenchHostHandle.agents;
 ```
 
+##### reportWindowRecovery
+
+###### Get Signature
+
+```ts
+get reportWindowRecovery(): (() => void) | undefined;
+```
+
+The shell successfully replaced a window after a selection change.
+
+###### Returns
+
+(() => `void`) \| `undefined`
+
+###### Implementation of
+
+```ts
+TeamWorkbenchHostHandle.reportWindowRecovery;
+```
+
+##### automaticReplacement
+
+###### Get Signature
+
+```ts
+get automaticReplacement(): true | undefined;
+```
+
+This host preserves automatic close consultations all the way to the App.
+
+###### Returns
+
+`true` \| `undefined`
+
+###### Implementation of
+
+```ts
+TeamWorkbenchHostHandle.automaticReplacement;
+```
+
 ##### prepareReplacement
 
 ###### Get Signature

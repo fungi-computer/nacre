@@ -1,5 +1,24 @@
 # @fungi.computer/nacre
 
+## 0.25.11
+
+### Patch Changes
+
+- Changes since 0.25.10:
+
+  - fix(windows): preserve automatic recovery and close ownership
+  - fix(desktop): recheck manual page updates behind an input barrier
+  - fix(agar): preserve native selection changes across computer requests
+  - fix(hub): update idle desktops across hub releases
+  - fix(hub): move open app windows safely across releases
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.61.1
+  - @fungi.computer/caps@0.30.3
+  - @fungi.computer/puffball@0.30.6
+
 ## 0.25.10
 
 ### Patch Changes

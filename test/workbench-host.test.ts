@@ -13,6 +13,7 @@ function childWorkbench(
   dispose: WorkbenchPreparedChild["dispose"],
   retryInstall?: (installationId: string) => Promise<void>,
   prepareChild?: WorkbenchHostOptions["prepareChild"],
+  automaticReplacement?: true,
 ) {
   const unavailable = (): never => {
     throw new Error("This fixture does not offer account or platform services");
@@ -40,6 +41,7 @@ function childWorkbench(
             }),
         })),
     services: {
+      automaticReplacement,
       team: unavailable,
       computers: unavailable,
       directory: unavailable,
@@ -88,6 +90,14 @@ function childWorkbench(
     );
   return Object.assign(mount, { workbench, report });
 }
+
+it.each([undefined, true] as const)(
+  "advertises automatic replacement only when the host services do (%s)",
+  (support) => {
+    const mount = childWorkbench(vi.fn(), undefined, undefined, support);
+    expect(mount.workbench.automaticReplacement).toBe(support);
+  },
+);
 
 it("keeps overlapping child disposal pending until the window identity is released", async () => {
   const cleanup = Promise.withResolvers<undefined>();

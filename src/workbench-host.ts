@@ -200,12 +200,16 @@ class MountedChildHandle implements WorkbenchChildHandle {
     await this.reconfigureCurrent(launch);
   }
 
-  async requestClose(replacement?: WorkbenchChildLaunch): Promise<boolean> {
+  async requestClose(
+    replacement?: WorkbenchChildLaunch,
+    mode?: "automatic",
+  ): Promise<boolean> {
     if (this.#disposed) return true;
     return this.surface.requestClose(
       replacement === undefined
         ? undefined
         : this.resolveLaunch(replacement).launch,
+      mode,
     );
   }
 
@@ -346,6 +350,14 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
   }
   get agents(): TeamWorkbenchHostHandle["agents"] {
     return this.#options.services.agents?.bind(this.#options.services);
+  }
+
+  get reportWindowRecovery() {
+    return this.#options.services.reportWindowRecovery;
+  }
+
+  get automaticReplacement() {
+    return this.#options.services.automaticReplacement;
   }
 
   get prepareReplacement(): TeamWorkbenchHostHandle["prepareReplacement"] {

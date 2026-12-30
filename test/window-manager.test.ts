@@ -183,6 +183,84 @@ describe("shell preparation delivery budget", () => {
 });
 
 describe("renderer-neutral window ownership", () => {
+  it.each([true, false])(
+    "person Close preempts an automatic consultation without skipping their guard (close: %s)",
+    async (mayClose) => {
+      const automatic = Promise.withResolvers<boolean>();
+      const entered = Promise.withResolvers<undefined>();
+      const questions: ("automatic" | undefined)[] = [];
+      const disposed = vi.fn();
+      const manager = createWindowManager<Launch, Container>({
+        createContainer: ({ windowId }) => ({ paneId: windowId }),
+        mount: () => ({
+          ...host(disposed),
+          requestClose: (_replacement, mode) => {
+            questions.push(mode);
+            if (mode === "automatic") {
+              entered.resolve(undefined);
+              return automatic.promise;
+            }
+            return mayClose;
+          },
+        }),
+      });
+      await manager.open(launch("alpha"));
+      const moving = manager.replace(
+        "alpha",
+        { ...launch("alpha"), title: "new" },
+        "automatic",
+      );
+      await entered.promise;
+      const closing = manager.close("alpha");
+      try {
+        await setImmediate();
+        expect(questions).toEqual(["automatic", undefined]);
+        await closing;
+        expect(
+          manager.read().windows.map(({ launch }) => launch.title),
+        ).toEqual(mayClose ? [] : ["alpha"]);
+        automatic.resolve(true);
+        await moving;
+        expect(
+          manager.read().windows.map(({ launch }) => launch.title),
+        ).toEqual(mayClose ? [] : ["alpha"]);
+        expect(disposed).toHaveBeenCalledTimes(mayClose ? 1 : 0);
+      } finally {
+        automatic.resolve(false);
+        await Promise.all([moving, closing]);
+        await manager.dispose();
+      }
+    },
+  );
+
+  it("person Close also cancels an automatic consultation still queued to start", async () => {
+    const automatic = Promise.withResolvers<boolean>();
+    const questions: ("automatic" | undefined)[] = [];
+    const manager = createWindowManager<Launch, Container>({
+      createContainer: ({ windowId }) => ({ paneId: windowId }),
+      mount: () => ({
+        ...host(() => undefined),
+        requestClose: (_replacement, mode) => {
+          questions.push(mode);
+          return mode === "automatic" ? automatic.promise : true;
+        },
+      }),
+    });
+    await manager.open(launch("alpha"));
+    const moving = manager.replace("alpha", launch("alpha"), "automatic");
+    const closing = manager.close("alpha");
+    try {
+      await setImmediate();
+      expect(questions).toEqual([undefined]);
+      await closing;
+      expect(manager.read().windows).toEqual([]);
+    } finally {
+      automatic.resolve(false);
+      await Promise.all([moving, closing]);
+      await manager.dispose();
+    }
+  });
+
   it("presents pending preparation through minimize/restore and ignores a retired generation", async () => {
     const mounted = Promise.withResolvers<WindowHost<Launch>>();
     let events: WindowEvents | undefined;
