@@ -3,6 +3,7 @@ import type {
   AppBrowserActionOutcome,
   AppBrowserActionRefusal,
   AppFileSave,
+  AppFileDownload,
 } from "@fungi.computer/agar";
 import { parseAppActivation } from "@fungi.computer/agar/host-contract";
 import * as Option from "effect/Option";
@@ -218,7 +219,12 @@ export function createBrowserActionHandler(options: {
   hostWindow: Window;
   signal: AbortSignal;
   askToSave: AskToSave;
-}): (file: AppFileSave, request?: number) => Promise<AppBrowserActionOutcome> {
+  /** The trusted host constructs the admitted single-file URL, never the App. */
+  downloadFileUrl?: (path: string) => Promise<string | null>;
+}): (
+  file: AppFileSave | AppFileDownload,
+  request?: number,
+) => Promise<AppBrowserActionOutcome> {
   const { frame, hostWindow, signal, askToSave } = options;
   const proofs = createActivationProofs(frame, hostWindow, signal);
   const hostInput = createHostInput(hostWindow, signal);
@@ -252,19 +258,40 @@ export function createBrowserActionHandler(options: {
   let pending = false;
   return async (file, request) => {
     if (!mounted()) return refused("unavailable");
-    if (file.bytes.byteLength > APP_BROWSER_SAVE_MAX_BYTES)
+    if (
+      file.kind === "saveFile" &&
+      file.bytes.byteLength > APP_BROWSER_SAVE_MAX_BYTES
+    )
       return refused("too-large");
     if (pending) return refused("busy");
     pending = true;
     try {
-      const name = plainLine(file.name) ?? "download";
+      const name =
+        plainLine(
+          file.kind === "saveFile"
+            ? file.name
+            : (file.path.split("/").at(-1) ?? ""),
+        ) ?? "download";
       const pressed = await proofs.take(request);
       if (!mounted()) return refused("unavailable");
       if (pressed === false) return refused("no-user-gesture");
       const refusal = pressed === true ? undefined : await unproven(name);
       if (refusal !== undefined) return refusal;
       if (!mounted()) return refused("unavailable");
-      download(hostWindow, file, name);
+      if (file.kind === "downloadFile") {
+        const address = await options.downloadFileUrl?.(file.path);
+        if (!mounted()) return refused("unavailable");
+        if (address === undefined || address === null)
+          return refused("unavailable");
+        const url = new URL(address, hostWindow.location.href);
+        if (url.origin !== hostWindow.location.origin)
+          return refused("invalid-request");
+        const link = hostWindow.document.createElement("a");
+        link.href = url.href;
+        link.download = name;
+        link.rel = "noreferrer";
+        link.click();
+      } else download(hostWindow, file, name);
       // The browser accepted a download; this does not attest a disk write.
       return { kind: "saved" };
     } catch (cause) {

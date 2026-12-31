@@ -1,5 +1,29 @@
 # @fungi.computer/nacre
 
+## 0.27.0
+
+### Minor Changes
+
+- Changes since 0.26.1:
+
+  - fix(guest-room): preserve memory and forum boundaries after the join
+  - fix(channels): scope guest defaults and enable the release offer
+  - fix(repository): align guest-room gate declarations and fixtures
+  - fix(downloads): renew live access before saved-file windows
+  - fix(guest-room): meter visitor web calls and expose owner usage
+  - feat(memory): checkpoint unfinished hosted Home notes admission
+  - fix(inkcap): stream saved-file downloads through the browser
+  - feat(discord): choose bounded guest access in the trusted connect window
+  - feat(channels): save guest access and allowance in trusted owner windows
+  - feat(nacre): show measured guest state and daily usage
+  - feat(nacre): edit the existing channel model allowance
+  - feat(nacre): offer and explain the guest-room channel choice
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/agar@0.63.0
+
 ## 0.26.1
 
 ### Patch Changes

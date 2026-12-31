@@ -1575,13 +1575,14 @@ been the host's or another App's is settled by asking the person.
 
 #### Parameters
 
-| Parameter            | Type                                                                                                                         |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `options`            | \{ `frame`: `HTMLIFrameElement`; `hostWindow`: `Window`; `signal`: `AbortSignal`; `askToSave`: [`AskToSave`](#asktosave); \} |
-| `options.frame`      | `HTMLIFrameElement`                                                                                                          |
-| `options.hostWindow` | `Window`                                                                                                                     |
-| `options.signal`     | `AbortSignal`                                                                                                                |
-| `options.askToSave`  | [`AskToSave`](#asktosave)                                                                                                    |
+| Parameter                  | Type                                                                                                                                                                                          | Description                                                              |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `options`                  | \{ `frame`: `HTMLIFrameElement`; `hostWindow`: `Window`; `signal`: `AbortSignal`; `askToSave`: [`AskToSave`](#asktosave); `downloadFileUrl?`: (`path`) => `Promise`\<`string` \| `null`\>; \} | -                                                                        |
+| `options.frame`            | `HTMLIFrameElement`                                                                                                                                                                           | -                                                                        |
+| `options.hostWindow`       | `Window`                                                                                                                                                                                      | -                                                                        |
+| `options.signal`           | `AbortSignal`                                                                                                                                                                                 | -                                                                        |
+| `options.askToSave`        | [`AskToSave`](#asktosave)                                                                                                                                                                     | -                                                                        |
+| `options.downloadFileUrl?` | (`path`) => `Promise`\<`string` \| `null`\>                                                                                                                                                   | The trusted host constructs the admitted single-file URL, never the App. |
 
 #### Returns
 
