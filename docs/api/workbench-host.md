@@ -325,7 +325,7 @@ TeamWorkbenchHostHandle.readGillMedia;
 ###### Get Signature
 
 ```ts
-get teamCredit(): (() => Promise<WhistleJsonValue>) | undefined;
+get teamCredit(): ((input?) => Promise<WhistleJsonValue>) | undefined;
 ```
 
 The Team's remaining credit; the caller parses it. Null for a member who may not
@@ -333,12 +333,32 @@ see Billing. Absent on a host without credit, such as Oyster.
 
 ###### Returns
 
-(() => `Promise`\<`WhistleJsonValue`\>) \| `undefined`
+((`input?`) => `Promise`\<`WhistleJsonValue`\>) \| `undefined`
 
 ###### Implementation of
 
 ```ts
 TeamWorkbenchHostHandle.teamCredit;
+```
+
+##### watchTeamCredit
+
+###### Get Signature
+
+```ts
+get watchTeamCredit(): ((onChanged) => () => void) | undefined;
+```
+
+Credit or the open-card preview changed: discard the preview and read again.
+
+###### Returns
+
+((`onChanged`) => () => `void`) \| `undefined`
+
+###### Implementation of
+
+```ts
+TeamWorkbenchHostHandle.watchTeamCredit;
 ```
 
 ##### platformDestinationGroups

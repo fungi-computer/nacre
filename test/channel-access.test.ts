@@ -39,6 +39,56 @@ function draw(
   return element;
 }
 
+it.each(["chat", "everything", "guest-room"] as const)(
+  "shows the rolling-day token usage beside the allowance for %s",
+  (current) => {
+    const element = draw(current, {
+      spend: { seats: 2, tokensPerDay: 100_000 },
+      guestRoom: { state: "none", webSearchesToday: 0, tokensToday: 1234 },
+    });
+    expect(element.textContent).toContain(
+      "Tokens used in the last 24 hours: 1,234",
+    );
+    expect(element.querySelector('input[name="tokensPerDay"]')).not.toBeNull();
+    expect(element.textContent).not.toContain("Tokens today:");
+  },
+);
+
+it("shows a measured zero, but never invents zero when the meter is unavailable", () => {
+  const unavailable = draw("chat", { spend: null });
+  expect(unavailable.textContent).toContain("Token usage unavailable.");
+  expect(unavailable.textContent).not.toContain("Tokens used in the last");
+  const empty = draw("chat", {
+    spend: null,
+    guestRoom: { state: "none", webSearchesToday: 0, tokensToday: 0 },
+  });
+  expect(empty.textContent).toContain("Tokens used in the last 24 hours: 0");
+});
+
+it("keeps measured tokens visible when runtime and search observations are unavailable", () => {
+  const element = draw("guest-room", {
+    spend: null,
+    guestRoom: { tokensToday: 1234 },
+  });
+  expect(element.textContent).toContain(
+    "Tokens used in the last 24 hours: 1,234",
+  );
+  expect(element.textContent).toContain("Guest room: status unavailable");
+  expect(element.textContent).toContain("Usage unavailable");
+  expect(element.textContent).not.toContain("NaN");
+});
+
+it("keeps runtime facts visible without inventing tokens when Billing is unavailable", () => {
+  const element = draw("guest-room", {
+    spend: null,
+    guestRoom: { state: "ready", webSearchesToday: 2 },
+  });
+  expect(element.textContent).toContain("Guest room: ready");
+  expect(element.textContent).toContain("Web searches today: 2");
+  expect(element.textContent).toContain("Token usage unavailable.");
+  expect(element.textContent).not.toContain("NaN");
+});
+
 it("offers a guest room without changing an existing channel's selected access", () => {
   const element = draw("chat");
   const choice = element.querySelector('select[name="outsideAccess"]');
@@ -68,63 +118,69 @@ it("explains the guest boundary and instruction disclosure when the owner choose
   );
 });
 
-it("shows the saved channel allowance and saves the owner's edited numbers", async () => {
-  const saved: unknown[] = [];
-  const options = {
-    spend: { seats: 3, tokensPerDay: 450_000 },
-    onSave: (...change: unknown[]) => {
-      saved.push(change);
+it.each([true, false])(
+  "saves the existing guest-room owner's lowered limits with offer enabled: %s",
+  async (guestRoomsAvailable) => {
+    const saved: unknown[] = [];
+    const options = {
+      guestRoomsAvailable,
+      spend: { seats: 3, tokensPerDay: 450_000 },
+      onSave: (...change: unknown[]) => {
+        saved.push(change);
+        return Promise.resolve();
+      },
+    };
+    const element = draw("guest-room", options);
+    const seats = element.querySelector('input[name="seats"]');
+    const tokens = element.querySelector('input[name="tokensPerDay"]');
+    expect(seats).toBeInstanceOf(HTMLInputElement);
+    expect(tokens).toBeInstanceOf(HTMLInputElement);
+    if (
+      !(seats instanceof HTMLInputElement) ||
+      !(tokens instanceof HTMLInputElement)
+    )
+      throw new Error("Missing channel allowance fields");
+    expect(seats.value).toBe("3");
+    expect(tokens.value).toBe("450000");
+    const valueProperty = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    );
+    if (valueProperty?.set === undefined)
+      throw new Error("Missing native input setter");
+    await act(() => {
+      valueProperty.set?.call(seats, "2");
+      seats.dispatchEvent(new Event("input", { bubbles: true }));
       return Promise.resolve();
-    },
-  };
-  const element = draw("guest-room", options);
-  const seats = element.querySelector('input[name="seats"]');
-  const tokens = element.querySelector('input[name="tokensPerDay"]');
-  expect(seats).toBeInstanceOf(HTMLInputElement);
-  expect(tokens).toBeInstanceOf(HTMLInputElement);
-  if (
-    !(seats instanceof HTMLInputElement) ||
-    !(tokens instanceof HTMLInputElement)
-  )
-    throw new Error("Missing channel allowance fields");
-  expect(seats.value).toBe("3");
-  expect(tokens.value).toBe("450000");
-  const valueProperty = Object.getOwnPropertyDescriptor(
-    HTMLInputElement.prototype,
-    "value",
-  );
-  if (valueProperty?.set === undefined)
-    throw new Error("Missing native input setter");
-  await act(() => {
-    valueProperty.set?.call(seats, "2");
-    seats.dispatchEvent(new Event("input", { bubbles: true }));
-    return Promise.resolve();
-  });
-  await act(() => {
-    seats.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
-    return Promise.resolve();
-  });
-  await act(() => {
-    valueProperty.set?.call(tokens, "250000");
-    tokens.dispatchEvent(new Event("input", { bubbles: true }));
-    return Promise.resolve();
-  });
-  await act(() => {
-    tokens.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
-    return Promise.resolve();
-  });
-  await act(() => {
-    element
-      .querySelector("form")
-      ?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-    return Promise.resolve();
-  });
-  await vi.waitFor(() => {
-    expect(saved).toEqual([
-      ["guest-room", { seats: 2, tokensPerDay: 250_000 }],
-    ]);
-  });
-});
+    });
+    await act(() => {
+      seats.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+      return Promise.resolve();
+    });
+    await act(() => {
+      valueProperty.set?.call(tokens, "250000");
+      tokens.dispatchEvent(new Event("input", { bubbles: true }));
+      return Promise.resolve();
+    });
+    await act(() => {
+      tokens.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+      return Promise.resolve();
+    });
+    await act(() => {
+      element
+        .querySelector("form")
+        ?.dispatchEvent(
+          new Event("submit", { bubbles: true, cancelable: true }),
+        );
+      return Promise.resolve();
+    });
+    await vi.waitFor(() => {
+      expect(saved).toEqual([
+        ["guest-room", { seats: 2, tokensPerDay: 250_000 }],
+      ]);
+    });
+  },
+);
 
 it.each([
   [undefined, "Guest room: status unavailable"],
@@ -155,19 +211,21 @@ it.each([
       expect(element.textContent).toContain("Usage unavailable");
     } else {
       expect(element.textContent).toContain("Web searches today: 7");
-      expect(element.textContent).toContain("Tokens today: 1,234");
+      expect(element.textContent).toContain(
+        "Tokens used in the last 24 hours: 1,234",
+      );
     }
     if (guestRoom?.state !== "ready")
       expect(element.textContent).not.toContain("Guest room: ready");
   },
 );
 
-it("keeps a closed host's guest choice off offer and never saves it", async () => {
+it("keeps new guest rooms off offer while Chat only remains savable", async () => {
   const onSave = vi.fn(() => Promise.resolve());
-  const element = draw("guest-room", { guestRoomsAvailable: false, onSave });
+  const element = draw("chat", { guestRoomsAvailable: false, onSave });
   expect(element.querySelector('option[value="guest-room"]')).toBeNull();
   expect(element.textContent).toContain(
-    "Guest room: not available on this Oyster.",
+    "Guest rooms are not available right now",
   );
   expect(element.textContent).not.toContain("Guest room: ready");
   await act(() => {
@@ -176,7 +234,7 @@ it("keeps a closed host's guest choice off offer and never saves it", async () =
       ?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     return Promise.resolve();
   });
-  expect(onSave).not.toHaveBeenCalled();
+  expect(onSave).toHaveBeenCalledWith("chat", undefined);
 });
 
 it("does not offer guest-room by default", () => {
@@ -196,14 +254,20 @@ it("starts a guest room at four editable seats and 100,000 daily tokens", () => 
   );
 });
 
-it("shows measured counters for an existing guest while the new choice stays off offer", () => {
+it("keeps the saved guest-room choice and measured counters while new rooms are off offer", () => {
   const element = draw("guest-room", {
     guestRoomsAvailable: false,
+    spend: null,
     guestRoom: { state: "preparing", webSearchesToday: 199, tokensToday: 3141 },
   });
-  expect(element.querySelector('option[value="guest-room"]')).toBeNull();
+  expect(element.querySelector('select[name="outsideAccess"]')).toHaveProperty(
+    "value",
+    "guest-room",
+  );
   expect(element.textContent).toContain("Web searches today: 199");
-  expect(element.textContent).toContain("Tokens today: 3,141");
+  expect(element.textContent).toContain(
+    "Tokens used in the last 24 hours: 3,141",
+  );
   expect(element.textContent).toContain("200 per channel per day");
 });
 

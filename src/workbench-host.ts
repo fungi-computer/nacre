@@ -403,6 +403,9 @@ export class WorkbenchHost implements TeamWorkbenchHostHandle {
   get teamCredit(): TeamWorkbenchHostHandle["teamCredit"] {
     return this.#options.services.teamCredit?.bind(this.#options.services);
   }
+  get watchTeamCredit(): TeamWorkbenchHostHandle["watchTeamCredit"] {
+    return this.#options.services.watchTeamCredit?.bind(this.#options.services);
+  }
   requestGill(
     input: Parameters<TeamWorkbenchHostHandle["requestGill"]>[0],
   ): ReturnType<TeamWorkbenchHostHandle["requestGill"]> {

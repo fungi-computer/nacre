@@ -70,14 +70,16 @@ const outsideChoiceSchema = z.object({
 const unavailableChoiceSchema = outsideChoiceSchema.extend({
   outsideAccess: outsideField(false),
 });
-const unavailableGuest = "Guest room: not available on this Oyster.";
+const unavailableGuest = "Guest rooms are not available right now";
 
 const guestStateLabels = {
   preparing: "Guest room: being prepared",
   ready: "Guest room: ready",
   needs_update: "Guest room: this Computer needs an update",
   none: "Guest room: not running",
-} as const satisfies Readonly<Record<GuestRoomView["state"], string>>;
+} as const satisfies Readonly<
+  Record<NonNullable<GuestRoomView["state"]>, string>
+>;
 const usageNumber = new Intl.NumberFormat("en");
 
 function GuestRoomFacts({
@@ -86,20 +88,17 @@ function GuestRoomFacts({
   return (
     <div className="grid gap-xs text-sm">
       <p role="status">
-        {guestRoom === undefined
+        {guestRoom?.state === undefined
           ? "Guest room: status unavailable"
           : guestStateLabels[guestRoom.state]}
       </p>
       <p>Web calls: 10 per answer; searches: 200 per channel per day (UTC).</p>
-      {guestRoom === undefined ? (
+      {guestRoom?.webSearchesToday === undefined ? (
         <p>Usage unavailable</p>
       ) : (
-        <>
-          <p>
-            Web searches today: {usageNumber.format(guestRoom.webSearchesToday)}
-          </p>
-          <p>Tokens today: {usageNumber.format(guestRoom.tokensToday)}</p>
-        </>
+        <p>
+          Web searches today: {usageNumber.format(guestRoom.webSearchesToday)}
+        </p>
       )}
     </div>
   );
@@ -134,14 +133,17 @@ export function useChannelOutsideAccessModel({
   ChannelAccessProps,
   "current" | "spend" | "guestRoomsAvailable" | "onSave"
 >) {
+  const guestChoiceAvailable = guestRoomsAvailable || current === "guest-room";
   const model = useSchemaForm({
-    schema: guestRoomsAvailable ? outsideChoiceSchema : unavailableChoiceSchema,
+    schema: guestChoiceAvailable
+      ? outsideChoiceSchema
+      : unavailableChoiceSchema,
     defaultValues: {
       outsideAccess: current ?? "chat",
       ...(spend ?? suggestedSpend(current ?? "chat")),
     },
     onSubmit: async ({ outsideAccess, seats, tokensPerDay }) => {
-      if (outsideAccess === "guest-room" && !guestRoomsAvailable)
+      if (outsideAccess === "guest-room" && !guestChoiceAvailable)
         return { kind: "refused", error: unavailableGuest };
       if (outsideAccess === "guest-room" && spend === undefined)
         return {
@@ -157,7 +159,10 @@ export function useChannelOutsideAccessModel({
       } catch (cause) {
         return {
           kind: "refused",
-          error: failureMessage("Couldn't change channel access", cause),
+          error:
+            cause instanceof Error && cause.message === unavailableGuest
+              ? unavailableGuest
+              : failureMessage("Couldn't change channel access", cause),
         };
       }
     },
@@ -317,6 +322,13 @@ export function ChannelOutsideAccessFields({
             : ["outsideAccess", "seats", "tokensPerDay"]
         }
       />
+      {spend !== undefined ? (
+        <p className="text-sm" role="status">
+          {guestRoom?.tokensToday === undefined
+            ? "Token usage unavailable."
+            : `Tokens used in the last 24 hours: ${usageNumber.format(guestRoom.tokensToday)}`}
+        </p>
+      ) : null}
     </div>
   );
 }

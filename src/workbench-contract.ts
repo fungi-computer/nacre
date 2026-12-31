@@ -63,7 +63,11 @@ export type TeamWorkbenchHostHandle = {
    * The Team's remaining credit; the caller parses it. Null for a member who may
    * not see Billing. Absent on a host without credit, such as Oyster.
    */
-  teamCredit?: (() => Promise<WhistleJsonValue>) | undefined;
+  teamCredit?:
+    | ((input?: { readsApprovalQuote: true }) => Promise<WhistleJsonValue>)
+    | undefined;
+  /** Credit or the open-card preview changed: discard the preview and read again. */
+  watchTeamCredit?: ((onChanged: () => void) => () => void) | undefined;
   /** Observe resource changes; only the host owns the authenticated stream. Close while covered. */
   watchGillChanges(
     input: WorkbenchGillRequest,

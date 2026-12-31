@@ -114,6 +114,7 @@ export type WorkbenchHostServices = Pick<
   | "watchGillChanges"
   | "memberAvatar"
   | "teamCredit"
+  | "watchTeamCredit"
   | "agents"
   | "watchShellRefusals"
   | "prepareReplacement"

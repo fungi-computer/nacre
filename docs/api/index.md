@@ -128,15 +128,40 @@ when the host predates row pictures; the shell then shows glyphs.
 ##### teamCredit?
 
 ```ts
-optional teamCredit?: () => Promise<WhistleJsonValue>;
+optional teamCredit?: (input?) => Promise<WhistleJsonValue>;
 ```
 
 The Team's remaining credit; the caller parses it. Null for a member who may not
 see Billing. Absent on a host without credit, such as Oyster.
 
+###### Parameters
+
+| Parameter                   | Type                                |
+| --------------------------- | ----------------------------------- |
+| `input?`                    | \{ `readsApprovalQuote`: `true`; \} |
+| `input.readsApprovalQuote?` | `true`                              |
+
 ###### Returns
 
 `Promise`\<`WhistleJsonValue`\>
+
+##### watchTeamCredit?
+
+```ts
+optional watchTeamCredit?: (onChanged) => () => void;
+```
+
+Credit or the open-card preview changed: discard the preview and read again.
+
+###### Parameters
+
+| Parameter   | Type         |
+| ----------- | ------------ |
+| `onChanged` | () => `void` |
+
+###### Returns
+
+() => `void`
 
 ##### platformDestinationGroups?
 
@@ -789,6 +814,7 @@ type WorkbenchHostServices = Pick<
   | "watchGillChanges"
   | "memberAvatar"
   | "teamCredit"
+  | "watchTeamCredit"
   | "agents"
   | "watchShellRefusals"
   | "prepareReplacement"

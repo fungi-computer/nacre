@@ -1,5 +1,24 @@
 # @fungi.computer/nacre
 
+## 0.28.0
+
+### Minor Changes
+
+- Changes since 0.27.0:
+
+  - fix(hub): preserve existing guest-room edits while off
+  - fix(hub): refuse guest-room choices while unavailable
+  - fix(channels): keep measured tokens independent of guest probes
+  - fix(channels): show rolling-day token usage beside the allowance
+  - feat(credits): preview open approval ceilings in the credit bar
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.64.0
+  - @fungi.computer/caps@0.31.0
+
 ## 0.27.0
 
 ### Minor Changes
