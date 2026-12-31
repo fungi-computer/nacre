@@ -44,7 +44,7 @@ it.each(["chat", "everything", "guest-room"] as const)(
   (current) => {
     const element = draw(current, {
       spend: { seats: 2, tokensPerDay: 100_000 },
-      guestRoom: { state: "none", webSearchesToday: 0, tokensToday: 1234 },
+      guestRoom: { state: "none", tokensToday: 1234 },
     });
     expect(element.textContent).toContain(
       "Tokens used in the last 24 hours: 1,234",
@@ -60,12 +60,12 @@ it("shows a measured zero, but never invents zero when the meter is unavailable"
   expect(unavailable.textContent).not.toContain("Tokens used in the last");
   const empty = draw("chat", {
     spend: null,
-    guestRoom: { state: "none", webSearchesToday: 0, tokensToday: 0 },
+    guestRoom: { state: "none", tokensToday: 0 },
   });
   expect(empty.textContent).toContain("Tokens used in the last 24 hours: 0");
 });
 
-it("keeps measured tokens visible when runtime and search observations are unavailable", () => {
+it("keeps measured tokens visible when runtime observations are unavailable", () => {
   const element = draw("guest-room", {
     spend: null,
     guestRoom: { tokensToday: 1234 },
@@ -74,17 +74,16 @@ it("keeps measured tokens visible when runtime and search observations are unava
     "Tokens used in the last 24 hours: 1,234",
   );
   expect(element.textContent).toContain("Guest room: status unavailable");
-  expect(element.textContent).toContain("Usage unavailable");
   expect(element.textContent).not.toContain("NaN");
 });
 
 it("keeps runtime facts visible without inventing tokens when Billing is unavailable", () => {
   const element = draw("guest-room", {
     spend: null,
-    guestRoom: { state: "ready", webSearchesToday: 2 },
+    guestRoom: { state: "ready" },
   });
   expect(element.textContent).toContain("Guest room: ready");
-  expect(element.textContent).toContain("Web searches today: 2");
+  expect(element.textContent).toContain("Web calls: 10 per answer.");
   expect(element.textContent).toContain("Token usage unavailable.");
   expect(element.textContent).not.toContain("NaN");
 });
@@ -184,33 +183,21 @@ it.each([true, false])(
 
 it.each([
   [undefined, "Guest room: status unavailable"],
+  [{ state: "none", tokensToday: 1234 }, "Guest room: not running"],
+  [{ state: "preparing", tokensToday: 1234 }, "Guest room: being prepared"],
   [
-    { state: "none", webSearchesToday: 7, tokensToday: 1234 },
-    "Guest room: not running",
-  ],
-  [
-    { state: "preparing", webSearchesToday: 7, tokensToday: 1234 },
-    "Guest room: being prepared",
-  ],
-  [
-    { state: "needs_update", webSearchesToday: 7, tokensToday: 1234 },
+    { state: "needs_update", tokensToday: 1234 },
     "Guest room: this Computer needs an update",
   ],
-  [
-    { state: "ready", webSearchesToday: 7, tokensToday: 1234 },
-    "Guest room: ready",
-  ],
+  [{ state: "ready", tokensToday: 1234 }, "Guest room: ready"],
 ] as const)(
   "shows measured guest facts without inventing readiness (%s)",
   (guestRoom, label) => {
     const options = { guestRoom, spend: null };
     const element = draw("guest-room", options);
     expect(element.textContent).toContain(label);
-    expect(element.textContent).toContain("200 per channel per day");
-    if (guestRoom === undefined) {
-      expect(element.textContent).toContain("Usage unavailable");
-    } else {
-      expect(element.textContent).toContain("Web searches today: 7");
+    expect(element.textContent).toContain("Web calls: 10 per answer.");
+    if (guestRoom !== undefined) {
       expect(element.textContent).toContain(
         "Tokens used in the last 24 hours: 1,234",
       );
@@ -258,17 +245,16 @@ it("keeps the saved guest-room choice and measured counters while new rooms are 
   const element = draw("guest-room", {
     guestRoomsAvailable: false,
     spend: null,
-    guestRoom: { state: "preparing", webSearchesToday: 199, tokensToday: 3141 },
+    guestRoom: { state: "preparing", tokensToday: 3141 },
   });
   expect(element.querySelector('select[name="outsideAccess"]')).toHaveProperty(
     "value",
     "guest-room",
   );
-  expect(element.textContent).toContain("Web searches today: 199");
   expect(element.textContent).toContain(
     "Tokens used in the last 24 hours: 3,141",
   );
-  expect(element.textContent).toContain("200 per channel per day");
+  expect(element.textContent).toContain("Web calls: 10 per answer.");
 });
 
 function allowance(element: HTMLElement) {

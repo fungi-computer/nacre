@@ -1,5 +1,17 @@
 # @fungi.computer/nacre
 
+## 0.28.3
+
+### Patch Changes
+
+- Changes since 0.28.2:
+
+  - fix(channels): remove daily web-search quota and counter
+  - fix: require hosted Agents and explicit Discord channel choices
+
+- Updated dependencies
+  - @fungi.computer/agar@0.66.0
+
 ## 0.28.2
 
 ### Patch Changes

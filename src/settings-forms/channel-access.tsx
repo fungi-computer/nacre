@@ -92,14 +92,7 @@ function GuestRoomFacts({
           ? "Guest room: status unavailable"
           : guestStateLabels[guestRoom.state]}
       </p>
-      <p>Web calls: 10 per answer; searches: 200 per channel per day (UTC).</p>
-      {guestRoom?.webSearchesToday === undefined ? (
-        <p>Usage unavailable</p>
-      ) : (
-        <p>
-          Web searches today: {usageNumber.format(guestRoom.webSearchesToday)}
-        </p>
-      )}
+      <p>Web calls: 10 per answer.</p>
     </div>
   );
 }
@@ -243,6 +236,7 @@ export function ChannelOutsideAccessFields({
   guestRoomsAvailable = false,
   connectionsAvailable,
   disabled,
+  compact = false,
 }: Pick<
   ChannelAccessProps,
   "spend" | "guestRoom" | "guestRoomsAvailable" | "connectionsAvailable"
@@ -250,13 +244,43 @@ export function ChannelOutsideAccessFields({
   Readonly<{
     model: ReturnType<typeof useChannelOutsideAccessModel>;
     disabled?: boolean;
+    /** Setup puts the choice first; detailed access guidance stays in the guide. */
+    compact?: boolean;
   }>) {
+  const fields = (
+    <FormFields
+      model={model}
+      {...(disabled === undefined ? {} : { disabled })}
+      names={
+        spend === undefined
+          ? ["outsideAccess"]
+          : ["outsideAccess", "seats", "tokensPerDay"]
+      }
+    />
+  );
   return (
     <div className="grid min-w-0 gap-sm">
+      {compact ? fields : null}
       {!guestRoomsAvailable ? <p role="status">{unavailableGuest}</p> : null}
       <model.form.Subscribe selector={(state) => state.values.outsideAccess}>
         {(choice) =>
-          choice === "guest-room" ? (
+          compact ? (
+            <div className="grid gap-xs text-sm">
+              <p>
+                {choice === "guest-room"
+                  ? "A guest room keeps work away from Home and other Team resources. Strangers sharing a room can read one another’s files."
+                  : choice === "everything"
+                    ? "Everything opens the Agent’s tools, files, memory and other conversations. Strangers can change its lasting instructions; use a separate Team. " +
+                      (connectionsAvailable
+                        ? "Its connections also open."
+                        : "OpenAPI and MCP connections stay unavailable.")
+                    : "Chat only: no tools or files. The two notes choices also work like Chat only for now."}
+              </p>
+              {choice === "guest-room" ? (
+                <GuestRoomFacts guestRoom={guestRoom} />
+              ) : null}
+            </div>
+          ) : choice === "guest-room" ? (
             <div className="grid gap-sm text-sm">
               <p>
                 They can ask it to look things up and work in a small room of
@@ -300,7 +324,7 @@ export function ChannelOutsideAccessFields({
         }
       </model.form.Subscribe>
       <p className="text-sm">{OUTSIDE_INSTRUCTIONS_NOTICE}</p>
-      {spend === null ? (
+      {!compact && spend === null ? (
         <p className="text-sm">
           No channel allowance is set yet. These suggested numbers apply when
           you save.
@@ -308,20 +332,13 @@ export function ChannelOutsideAccessFields({
       ) : null}
       {spend !== undefined ? (
         <p className="text-sm">
-          This is not a dollar cap. Computer charges and other billable tools
-          are not covered by the model-token allowance.
+          {compact
+            ? "Model-token limit, not a dollar cap; Computers and other tools cost extra."
+            : "This is not a dollar cap. Computer charges and other billable tools are not covered by the model-token allowance."}
         </p>
       ) : null}
 
-      <FormFields
-        model={model}
-        {...(disabled === undefined ? {} : { disabled })}
-        names={
-          spend === undefined
-            ? ["outsideAccess"]
-            : ["outsideAccess", "seats", "tokensPerDay"]
-        }
-      />
+      {!compact ? fields : null}
       {spend !== undefined ? (
         <p className="text-sm" role="status">
           {guestRoom?.tokensToday === undefined
