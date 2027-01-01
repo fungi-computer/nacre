@@ -98,6 +98,7 @@ it("refuses the superseded permission fields and a row without facts", () => {
       agentPermission: {
         kind: "all-team-agents",
         directoryOperations: [],
+        hosting: "hosted" as const,
         sessionOperations: [],
       },
     },

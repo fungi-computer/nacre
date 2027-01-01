@@ -1,5 +1,16 @@
 # @fungi.computer/nacre
 
+## 0.28.7
+
+### Patch Changes
+
+- Changes since 0.28.6:
+
+  - fix(grove): keep automatic conversations on hosted Agents
+
+- Updated dependencies
+  - @fungi.computer/agar@0.68.1
+
 ## 0.28.6
 
 ### Patch Changes
