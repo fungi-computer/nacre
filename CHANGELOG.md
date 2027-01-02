@@ -1,5 +1,18 @@
 # @fungi.computer/nacre
 
+## 0.28.12
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.69.3
+  - @fungi.computer/cairn@0.1.4
+  - @fungi.computer/ear-tag@0.3.8
+  - @fungi.computer/mule@0.7.4
+  - @fungi.computer/puffball@0.31.2
+  - @fungi.computer/caps@0.31.0
+
 ## 0.28.11
 
 ### Patch Changes
