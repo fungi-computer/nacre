@@ -1,5 +1,12 @@
 # @fungi.computer/nacre
 
+## 0.28.11
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/ear-tag@0.3.7
+
 ## 0.28.10
 
 ### Patch Changes
